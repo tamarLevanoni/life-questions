@@ -1,8 +1,7 @@
 'use client';
 import { useId } from 'react';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
+import { RegistrationNotice, PrivacyNotice } from './registration-notice';
 import { FormField } from '@/components/ui/form-field';
 import { useOnboardingForm } from './use-onboarding-form';
 import type { Occupation } from '@/lib/schemas';
@@ -14,7 +13,6 @@ const OCCUPATIONS: { value: Occupation; label: string }[] = [
 ];
 export function OnboardingForm({ onComplete, onSkip }: { onComplete: () => void; onSkip: () => void }) {
   const form = useOnboardingForm(onComplete);
-  const consentId = useId();
   const occupationErrorId = useId();
   return (
     <form onSubmit={form.submit} noValidate className="mt-4 space-y-5 overflow-y-auto overscroll-contain px-1">
@@ -43,16 +41,10 @@ export function OnboardingForm({ onComplete, onSkip }: { onComplete: () => void;
         </div>
         {form.errors.occupations && <p id={occupationErrorId} className="text-sm text-destructive font-hebrew">{form.errors.occupations.message}</p>}
       </fieldset>
-      <div className="flex items-center gap-3">
-        <Checkbox id={consentId} checked={form.marketingConsent}
-          aria-required="true"
-          aria-invalid={!!form.errors.marketingConsent} aria-describedby={form.errors.marketingConsent ? `${consentId}-error` : undefined}
-          onCheckedChange={checked => form.setValue('marketingConsent', checked === true, { shouldValidate: true })} />
-        <Label htmlFor={consentId} className="text-sm font-hebrew cursor-pointer">אני מסכים לקבל עדכונים ותוכן שיווקי במייל (חובה)</Label>
-      </div>
-      {form.errors.marketingConsent && <p id={`${consentId}-error`} className="text-sm text-destructive font-hebrew">{form.errors.marketingConsent.message}</p>}
+      {/* <PrivacyNotice /> */}
+      <RegistrationNotice />
       <button type="submit" disabled={form.isSubmitting} className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-medium font-hebrew hover:opacity-90 transition-opacity disabled:opacity-50">
-        {form.isSubmitting ? 'שומר...' : 'סיום הרשמה'}
+        {form.isSubmitting ? 'שומר...' : 'הרשמה וקבלת עדכונים'}
       </button>
       <button type="button" onClick={onSkip} className="w-full py-2 text-sm text-muted-foreground font-hebrew hover:text-foreground transition-colors">דלג לעת עתה</button>
     </form>

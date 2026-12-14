@@ -38,3 +38,5 @@ Home examples and the weekly answer link to `/story/[id]`, which is public and f
 Locked expansion clicks use the same login/onboarding modals and preserve the current story, rather than navigating to a separate sign-in page. While auth is pending, clicking the expansion does not start login. Once registered, another click opens the expansion.
 
 Page-specific components remain local; patterns used by multiple routes belong in shared components. File names are English kebab-case. Visual and interactive acceptance criteria are in [UI](06-design-system.md) and [Quality](10-testing-and-quality.md).
+
+Marketing preferences use a local draft and an explicit “שמירת העדפות” button. Checkbox changes and “ביטול שינויים” make no requests. Only a confirmed server result changes the user store. Failure preserves the draft for retry without reporting cancellation as complete. Saving profile details does not save a marketing draft.

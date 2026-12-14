@@ -8,7 +8,7 @@ import { BackendError, SchemaError } from './errors';
 // No dependency on authOptions/getServerSession: callbacks can use this safely.
 export async function lookupSessionUser(googleId: string): Promise<UserData | null> {
   try {
-    const data = await serverClient.get(`/api/users/google/${encodeURIComponent(googleId)}`);
+    const data = await serverClient.get(`/api/users/google/${encodeURIComponent(googleId)}`, { cache: 'no-store' });
     const parsed = userDataSchema.safeParse(data);
     if (!parsed.success || parsed.data.googleId !== googleId) throw new SchemaError();
     return parsed.data;
@@ -19,7 +19,7 @@ export async function lookupSessionUser(googleId: string): Promise<UserData | nu
 }
 
 export function applySessionUser(token: JWT, user: UserData | null, googleId: string): JWT {
-  const next = { ...token, sub: googleId, googleId, identityVersion: AUTH_IDENTITY_VERSION, isRegistrationComplete: !!user };
+  const next: JWT = { ...token, sub: googleId, googleId, identityVersion: AUTH_IDENTITY_VERSION, isRegistrationComplete: !!user };
   for (const key of ['id', 'firstName', 'lastName', 'institutionName', 'phone', 'occupations', 'marketingConsent'] as const) {
     delete next[key];
   }

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   storyWithNeighborsSchema, storyCardSchema, cursorStoryCardsSchema, bookSchema,
-  userDataSchema, onboardingSchema, profileEditSchema, contactSchema, contactFormSchema, cursorSearchBodySchema,
+  userDataSchema, contactSchema, contactFormSchema, cursorSearchBodySchema,
 } from '@/lib/schemas';
 import { makeStory, makeCard, makeBundle, testUser, validContact } from '../fixtures/data';
 
@@ -19,14 +19,6 @@ describe('Core API and form schemas', () => {
     expect(userDataSchema.safeParse({ ...testUser, email: 'invalid' }).success).toBe(false);
     expect(cursorStoryCardsSchema.safeParse({ stories: [], total: 'many' }).success).toBe(false);
     expect(bookSchema.safeParse({ ...makeBundle().books[0], orderIndex: 'first' }).success).toBe(false);
-  });
-
-  test('registration and profile editing require explicit marketing consent', () => {
-    expect(onboardingSchema.safeParse(testUser).success).toBe(true);
-    expect(onboardingSchema.safeParse({ ...testUser, marketingConsent: false }).success).toBe(false);
-    expect(profileEditSchema.safeParse({ ...testUser, marketingConsent: false }).success).toBe(false);
-    expect(userDataSchema.safeParse({ ...testUser, marketingConsent: false }).success).toBe(true);
-    expect(onboardingSchema.safeParse({ ...testUser, occupations: [] }).success).toBe(false);
   });
 
   test('contact validates email and text lengths on the client and server', () => {

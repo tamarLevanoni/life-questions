@@ -13,7 +13,7 @@ Keep upstream access and secrets on the server, with explicit public entrypoints
 | Profile/onboarding/contact | `lib/server/actions.ts` (`use server`) | delegated server function -> `serverClient` |
 | NextAuth callbacks | server callback | `serverClient` |
 
-[`serverClient.get/post/patch`](../../lib/server/client.ts) attaches `x-api-secret`, validates the `{ success, data/error }` envelope and returns data. Missing configuration returns a service error (503); connection failures become 502. Structured upstream errors retain their HTTP status. Non-JSON 5xx responses retain that status with a generic message; malformed success/error envelopes throw `SchemaError`. In particular, an HTML 404 does not mean an unregistered user. No `backendFetch` module exists. Do not add an alternative wrapper.
+[`serverClient.get/post/patch/delete`](../../lib/server/client.ts) attaches `x-api-secret`, validates the `{ success, data/error }` envelope and returns data. Missing configuration returns a service error (503); connection failures become 502. Structured upstream errors retain their HTTP status. Non-JSON 5xx responses retain that status with a generic message; malformed success/error envelopes throw `SchemaError`. In particular, an HTML 404 does not mean an unregistered user. No `backendFetch` module exists. Do not add an alternative wrapper.
 
 Implementation modules import `server-only`. The exception is the `use server` action entrypoint: client code may import its exported RPC functions, not the implementation modules. RSC never self-fetches the BFF. Reference data has no client-loading endpoint.
 

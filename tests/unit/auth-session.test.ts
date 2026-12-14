@@ -12,6 +12,30 @@ const update = (jwt: JWT, payload: Record<string, unknown> = {}) => authOptions.
   token: jwt, trigger: 'update', session: payload, user: { id: 'unused' }, account: null,
 });
 
+describe('Google sign-in lookup', () => {
+  const signIn = () => authOptions.callbacks!.signIn!({
+    user: { id: 'oauth-user', email: testUser.email },
+    account: { provider: 'google', providerAccountId: testUser.googleId, type: 'oauth' },
+  });
+
+  test.each([401, 500, 502, 503])('denies failed lookup and logs only safe diagnostics for HTTP %i', async status => {
+    const log = spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      fetchMock.mockResolvedValueOnce(Response.json({ success: false, error: 'private backend details' }, { status }));
+      expect(await signIn()).toBe(false);
+      expect(log).toHaveBeenCalledTimes(1);
+      expect(log).toHaveBeenCalledWith('[auth] User lookup failed', { errorType: 'BackendError', status });
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  test('allows onboarding for a genuine missing profile', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({ success: false, error: 'Not found' }, { status: 404 }));
+    expect(await signIn()).toBe(true);
+  });
+});
+
 describe('Trusted session identity', () => {
   test('cannot replace identity or profile with client update input', async () => {
     fetchMock.mockResolvedValueOnce(Response.json({ success: true, data: testUser }));
@@ -31,11 +55,15 @@ describe('Trusted session identity', () => {
     expect(result.isRegistrationComplete).toBe(true);
   });
 
-  test('a real 404 clears registered identity and cannot be overridden by client flags', async () => {
+  test('deleted accounts revoke old registered sessions', async () => {
     fetchMock.mockResolvedValueOnce(Response.json({ success: false, error: 'Not found' }, { status: 404 }));
-    const result = await update(token(), { id: 'forged', isRegistrationComplete: true });
-    expect(result.id).toBeUndefined();
-    expect(result.isRegistrationComplete).toBe(false);
+    await expect(update(token(), { isRegistrationComplete: true })).rejects.toThrow('revoked');
+  });
+
+  test('ordinary session reads revoke old sessions even after re-registration', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({ success: true, data: { ...testUser, id: 'new-account' } }));
+    await expect(authOptions.callbacks!.jwt!({ token: token(), user: { id: 'unused' }, account: null }))
+      .rejects.toThrow('revoked');
   });
 
   test('rejects an upstream account that belongs to another Google identity', async () => {

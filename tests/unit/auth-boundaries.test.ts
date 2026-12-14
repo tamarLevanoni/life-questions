@@ -4,7 +4,7 @@ import { testUser, makeCard, validContact, makeStory } from '../fixtures/data';
 
 const getSession = mock(async (): Promise<Session | null> => null);
 mock.module('next-auth', () => ({ getServerSession: getSession }));
-const { updateCurrentUser, registerUser } = await import('@/lib/server/user');
+const { updateCurrentUser, registerUser, updateMarketingPreferences, deleteCurrentAccount } = await import('@/lib/server/user');
 const { submitContact } = await import('@/lib/server/contact');
 const { POST } = await import('@/app/api/stories/search/route');
 const { listSitemapStories } = await import('@/lib/server/stories');
@@ -29,7 +29,39 @@ describe('Protected server entrypoints', () => {
     const input = { firstName: 'חדש', marketingConsent: true, id: 'victim', googleId: 'other', email: 'other@example.test' };
     await updateCurrentUser(input);
     expect(String(fetchMock.mock.calls[0][0])).toEndWith(`/api/users/profile/${testUser.id}`);
-    expect(JSON.parse(String(fetchMock.mock.calls[0][1]!.body))).toEqual({ firstName: 'חדש', marketingConsent: true });
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]!.body))).toEqual({ firstName: 'חדש' });
+  });
+
+  test('marketing and deletion actions require a registered session', async () => {
+    await expect(updateMarketingPreferences({ marketingConsent: false })).rejects.toMatchObject({ status: 401 });
+    await expect(deleteCurrentAccount({ confirm: true })).rejects.toMatchObject({ status: 401 });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test('deletion uses only the server session identity and explicit confirmation', async () => {
+    signIn();
+    for (const body of [{}, { confirm: false }, { confirm: true, id: 'victim' }]) {
+      await expect(deleteCurrentAccount(body)).rejects.toMatchObject({ status: 400 });
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+    fetchMock.mockResolvedValueOnce(Response.json({ success: true, data: { deleted: true, marketingConsent: false } }));
+    await expect(deleteCurrentAccount({ confirm: true })).resolves.toMatchObject({ deleted: true });
+    expect(String(fetchMock.mock.calls[0][0])).toEndWith(`/api/users/${testUser.id}`);
+    expect(fetchMock.mock.calls[0][1]?.method).toBe('DELETE');
+  });
+
+  test('cannot claim preference persistence when a success payload still has the old choice', async () => {
+    signIn();
+    fetchMock.mockResolvedValueOnce(Response.json({ success: true, data: testUser }));
+    await expect(updateMarketingPreferences({ marketingConsent: false })).rejects.toThrow();
+  });
+
+  test('deletion failures and malformed success cannot be reported as deletion', async () => {
+    signIn();
+    fetchMock.mockResolvedValueOnce(Response.json({ success: false, error: 'Failed' }, { status: 503 }));
+    await expect(deleteCurrentAccount({ confirm: true })).rejects.toThrow();
+    fetchMock.mockResolvedValueOnce(Response.json({ success: true, data: { deleted: true } }));
+    await expect(deleteCurrentAccount({ confirm: true })).rejects.toThrow();
   });
 
   test('registration rejects a mismatching Google id or email', async () => {
@@ -101,7 +133,7 @@ describe('Protected server entrypoints', () => {
 
   test('server registration enforces form consent and field constraints', async () => {
     signIn();
-    for (const input of [{ ...testUser, marketingConsent: false }, { ...testUser, firstName: 'א' }, { ...testUser, occupations: [] }]) {
+    for (const input of [{ ...testUser, marketingConsent: false }, { ...testUser, marketingConsent: undefined }, { ...testUser, firstName: 'א' }, { ...testUser, occupations: [] }]) {
       await expect(registerUser(input)).rejects.toMatchObject({ status: 400 });
     }
     await expect(updateCurrentUser({ firstName: 'א', marketingConsent: true })).rejects.toMatchObject({ status: 400 });
@@ -109,25 +141,18 @@ describe('Protected server entrypoints', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  test.each([false, undefined, null, 'true'])('mutations reject missing or invalid consent: %j', async marketingConsent => {
-    signIn();
-    await expect(registerUser({ ...testUser, marketingConsent })).rejects.toMatchObject({ status: 400 });
-    await expect(updateCurrentUser({ firstName: 'חדש', marketingConsent })).rejects.toMatchObject({ status: 400 });
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  test('profile changes can clear an institution with explicit consent', async () => {
+  test('profile changes can clear an institution independently of consent', async () => {
     signIn();
     fetchMock.mockResolvedValueOnce(Response.json({ success: true, data: { ...testUser, institutionName: null } }));
-    expect(await updateCurrentUser({ institutionName: null, marketingConsent: true }))
-      .toMatchObject({ institutionName: null, marketingConsent: true });
-    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({ institutionName: null, marketingConsent: true });
+    expect(await updateCurrentUser({ institutionName: null }))
+      .toMatchObject({ institutionName: null });
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({ institutionName: null });
   });
 
   test('mutation responses cannot replace the current user identity', async () => {
     signIn();
     fetchMock.mockResolvedValueOnce(Response.json({ success: true, data: { ...testUser, id: 'another-user' } }));
-    await expect(updateCurrentUser({ firstName: 'חדש', marketingConsent: true })).rejects.toThrow();
+    await expect(updateCurrentUser({ firstName: 'חדש' })).rejects.toThrow();
     fetchMock.mockResolvedValueOnce(Response.json({ success: true, data: { ...testUser, googleId: 'another-google-user' } }));
     await expect(registerUser(testUser)).rejects.toThrow();
   });

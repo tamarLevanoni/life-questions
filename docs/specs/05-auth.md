@@ -37,7 +37,7 @@ Home examples and the weekly story use the ordinary story page and its expansion
 
 ## Identity and session trust
 
-Identity originates in the verified Google provider account. Browser input to `useSession().update()` only triggers a server lookup and cannot replace JWT identity/profile fields. At sign-in and explicit update, [`lookupSessionUser`](../../lib/server/session-user.ts) validates the backend user and checks its Google id. A missing user clears app profile fields, retains the Google identity and existing token email, and requires onboarding. Ordinary session reads reuse the JWT fields without fetching the backend profile again.
+Identity originates in the verified Google provider account. Browser input to `useSession().update()` only requests a refresh and cannot replace JWT identity/profile fields. At sign-in and every subsequent session read, [`lookupSessionUser`](../../lib/server/session-user.ts) validates the uncached backend profile and its Google ID. A genuinely new Google user without an app profile requires onboarding. A previously registered token whose profile was deleted or replaced is revoked instead of being promoted to another account.
 
 Registration input and its returned user must match the session's Google id and email. Profile mutations target the session's app user id; their schema omits id, Google id and email from mutable fields. Their returned user must match all three identity fields before it is passed to client state.
 
@@ -47,4 +47,16 @@ The [callbacks](../../app/api/auth/[...nextauth]/auth-options.ts) and proxy enfo
 
 Only a genuine upstream 404 means a new/unregistered user. Network errors, invalid upstream data and server failures must not silently turn an existing account into a new one. Never log tokens, cookies, Google secrets or profile payloads. Check session readiness before auth-dependent client interactions.
 
+Sign-in lookup failures log the error type and, for `BackendError`, the HTTP status. Upstream messages and response bodies are excluded from this log.
+
 The test suite uses sessions signed with a dedicated local secret. There is no application login-bypass route. Real Google OAuth and popup/provider interaction still require a manual staging check.
+
+## Account lifecycle
+
+Each JWT session read revalidates the profile through an uncached Core API lookup. A registered token whose profile is missing or whose immutable user ID differs is rejected, including after the same Google identity registers again. Lookup failures fail closed. Client `session.update()` data never supplies identity or access flags. Existing signed page-proxy checks are only navigation hints; protected Server Actions and server reads use NextAuth's verified session.
+
+Profile deletion derives the user ID solely from the server session and requires explicit confirmation. After the Core API confirms the confirmed profile-deletion result, the client clears its user store and signs out. Existing sessions cannot obtain account access on subsequent server requests. Information already loaded in a browser cannot be remotely erased. Fresh Google login remains available for deliberate re-registration.
+
+Google login and onboarding display a short privacy notice identifying the private operator and privacy contact. Marketing is accepted through the explicit registration button, covering email and SMS. One preference subsequently disables email and SMS marketing together without deleting the account. No authentication provider or password changes are introduced.
+
+The browser session and user store contain only the unified `marketingConsent` preference.

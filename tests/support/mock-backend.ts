@@ -81,6 +81,22 @@ const server = Bun.serve({
       const user = { ...found, ...(body as Partial<UserData>) };
       users.set(user.googleId, user); return ok(user);
     }
+    if (path.startsWith('/api/users/preferences/') && request.method === 'PATCH') {
+      if (userFailure) return fail('User mutation unavailable', 503);
+      const found = [...users.values()].find(user => path.endsWith('/' + user.id));
+      if (!found) return fail('Not found', 404);
+      const consent = (body as { marketingConsent: boolean }).marketingConsent;
+      const updated = { ...found, marketingConsent: consent };
+      users.set(updated.googleId, updated); return ok(updated);
+    }
+    if (path.startsWith('/api/users/') && request.method === 'DELETE') {
+      if (userFailure) return fail('User mutation unavailable', 503);
+      const found = [...users.values()].find(user => path.endsWith('/' + user.id));
+      if (!found) return fail('Not found', 404);
+      if (!(body as { confirm?: boolean })?.confirm) return fail('Confirmation required', 422);
+      users.delete(found.googleId);
+      return ok({ deleted: true, marketingConsent: false });
+    }
     if (path === '/api/contact' && request.method === 'POST') return contactFailure ? fail('Contact unavailable', 503) : ok(null);
     // Unknown endpoints fail: the mock cannot silently make an integration pass.
     return fail('Unimplemented mock endpoint: ' + path, 404);

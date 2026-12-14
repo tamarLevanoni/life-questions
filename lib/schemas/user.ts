@@ -38,16 +38,12 @@ export const profileEditSchema = userDataSchema
     institutionName: true,
     phone: true,
     occupations: true,
-    marketingConsent: true,
   })
   .extend({
     firstName: z.string().min(2, 'שם פרטי חייב להכיל לפחות 2 תווים'),
     lastName: z.string().min(2, 'שם משפחה חייב להכיל לפחות 2 תווים'),
     phone: z.string().min(9, 'מספר טלפון לא תקין'),
     occupations: z.array(occupationEnum).min(1, 'יש לבחור לפחות עיסוק אחד'),
-    marketingConsent: z.boolean().refine((value) => value === true, {
-      message: 'יש לאשר קבלת עדכונים ותוכן שיווקי במייל',
-    }),
   });
 
 export type ProfileEditFormData = z.infer<typeof profileEditSchema>;
@@ -57,11 +53,18 @@ export type OnboardingFormData = z.infer<typeof onboardingSchema>;
 
 export const registerUserSchema = userDataSchema.omit({ id: true }).extend({
   ...onboardingSchema.shape,
+  marketingConsent: z.literal(true),
   institutionName: z.string().optional(),
 });
 export type RegisterUserBody = z.infer<typeof registerUserSchema>;
 
-export const updateUserSchema = profileEditSchema.partial().required({ marketingConsent: true });
+export const updateUserSchema = profileEditSchema.partial().refine(data => Object.keys(data).length > 0);
+export const marketingPreferencesSchema = z.object({
+  marketingConsent: z.boolean(),
+}).strict();
+export type MarketingPreferences = z.infer<typeof marketingPreferencesSchema>;
+export const deleteAccountSchema = z.object({ confirm: z.literal(true) }).strict();
+export const deletionResultSchema = z.object({ deleted: z.literal(true), marketingConsent: z.literal(false) });
 export type UpdateUserBody = z.infer<typeof updateUserSchema>;
 
 export type Occupation = z.infer<typeof occupationEnum>;

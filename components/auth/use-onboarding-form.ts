@@ -29,12 +29,10 @@ export function useOnboardingForm(closeOnboardingModal: () => void) {
       institutionName: '',
       phone: '',
       occupations: [],
-      marketingConsent: false,
     },
   });
 
   const selectedOccupations = useWatch({ control, name: 'occupations' });
-  const marketingConsent = useWatch({ control, name: 'marketingConsent' });
 
   const toggleOccupation = (occupation: Occupation) => {
     const current = selectedOccupations || [];
@@ -51,6 +49,7 @@ export function useOnboardingForm(closeOnboardingModal: () => void) {
         googleId: session?.user?.googleId ?? '',
         email: session?.user?.email ?? '',
         ...data,
+        marketingConsent: true,
         institutionName: data.institutionName || undefined,
       });
 
@@ -66,5 +65,5 @@ export function useOnboardingForm(closeOnboardingModal: () => void) {
     }
   };
 
-  return { register, submit: handleSubmit(onSubmit), setValue, errors, isSubmitting, selectedOccupations, marketingConsent, toggleOccupation };
+  return { register, submit: handleSubmit(onSubmit), setValue, errors, isSubmitting, selectedOccupations, toggleOccupation };
 }

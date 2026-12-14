@@ -29,12 +29,20 @@ The weekly story from the Core API and `/weekly-question` are separate surfaces.
 
 ## Users and contact
 
-[`lib/schemas/user.ts`](../../lib/schemas/user.ts) owns `UserData`, occupation values, registration/profile forms and contact schemas. Types derive from schemas. Registration and every profile save require explicit marketing consent, minimum name/phone lengths and at least one occupation. The onboarding checkbox starts unchecked. Both forms identify the required consent as updates and marketing content by email and show an associated validation error when it is unchecked.
+[`lib/schemas/user.ts`](../../lib/schemas/user.ts) owns profile, registration, marketing preferences and deletion validation. Registration requires the ordinary name/phone/occupation fields and literal `marketingConsent: true`. The form has no consent checkbox: the named “הרשמה וקבלת עדכונים” button sits beside a visible notice covering email and SMS marketing, terms and privacy links. The server stores the explicitly accepted marketingConsent value on the existing user row.
 
-The server uses `registerUserSchema` and `updateUserSchema`, derived from these form constraints. Both require an explicit boolean `marketingConsent: true`; missing, false, null and string values are rejected. Profile updates accept partial changes to other mutable fields. `institutionName: null` clears the stored institution; omitted optional fields are unchanged. Response validation uses the separate `userDataSchema`, which accepts either consent value so existing profiles remain readable. An existing profile without consent must approve it before saving changes; this rule does not independently change sign-in or read access.
+`marketingConsent` is the only marketing preference across the User model, API and client. One choice applies to email and SMS together. The current change does not alter database defaults, add columns or create tables; registration always sends true explicitly, and preference updates persist either boolean.
+
+Profile edits have no consent fields, so saving details cannot subscribe or resubscribe a user. `institutionName: null` clears the institution. One preference accepts true or false and applies to email and SMS together; channel-specific preference inputs are rejected. Separate consent-event history and durable suppression lists are deferred to the backlog at the user’s request.
+
+Deletion requires literal `confirm: true` and a registered server session. The Core API removes the existing user row, excluding the deleted profile from active marketing recipients. No separate history or suppression record is retained in this phase. Contact messages, correspondence, activities and draws are not automatically deleted; backups have a separate lifecycle.
 
 A story-question contact requires story context; general contact does not. The contact UI includes an expansion only for a registered user. All story links use the normal story view, which locks expansion display for unregistered users, including home examples and the weekly story. The server sends expansion text only for a registered reader and sends availability for the locked panel. [Auth](05-auth.md) owns access rules, including server checks.
 
 ## Exports and upstream
 
 Import shared types through `@/lib/schemas` or their owner when necessary. The index re-exports schemas; there is no `lib/schemas.ts` file. [Upstream expectations](11-core-api-contract.md) maps these models to endpoints; upstream behavior not observable here is not guaranteed by this repository.
+
+The client UserData, mutation responses, stores and NextAuth session expose only `marketingConsent`. There are no separate channel preference columns in the backend. Separate consent history and suppression records are deferred to the backlog.
+
+Marketing preferences use a local draft and an explicit “שמירת העדפות” button. Checkbox changes and “ביטול שינויים” make no requests. Only a confirmed server result changes the user store. Failure preserves the draft for retry without reporting cancellation as complete. Saving profile details does not save a marketing draft.

@@ -43,6 +43,8 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const serverClient = {
+  delete: <T>(path: string, body: unknown): Promise<T> =>
+    request<T>(path, { method: 'DELETE', body: JSON.stringify(body) }),
   get:   <T>(path: string, init?: Pick<RequestInit, 'headers' | 'cache'>): Promise<T> =>
     request<T>(path, init),
   post:  <T>(path: string, body: unknown, init?: Pick<RequestInit, 'headers' | 'signal' | 'cache'>): Promise<T> =>

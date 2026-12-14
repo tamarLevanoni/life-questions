@@ -1,6 +1,7 @@
 import type { NextAuthOptions } from 'next-auth';
 import GoogleProvider from 'next-auth/providers/google';
 import { AUTH_IDENTITY_VERSION } from '@/lib/auth-identity';
+import { BackendError } from '@/lib/server/errors';
 import { applySessionUser, lookupSessionUser } from '@/lib/server/session-user';
 
 export const authOptions: NextAuthOptions = {
@@ -24,25 +25,27 @@ export const authOptions: NextAuthOptions = {
       try {
         user.backendData = await lookupSessionUser(account.providerAccountId) ?? undefined;
       } catch (err) {
-        console.error('[auth] User lookup failed', { errorType: err instanceof Error ? err.name : 'Unknown' });
+        console.error('[auth] User lookup failed', {
+          errorType: err instanceof Error ? err.name : 'Unknown',
+          ...(err instanceof BackendError ? { status: err.status } : {}),
+        });
         return false;
       }
 
       return true;
     },
 
-    async jwt({ token, user, account, trigger }) {
+    async jwt({ token, user, account }) {
       if (account?.provider === 'google' && user) {
         return applySessionUser(token, user.backendData ?? null, account.providerAccountId);
       }
       if (token.identityVersion !== AUTH_IDENTITY_VERSION || !token.sub) {
         throw new Error('Session expired; sign in again');
       }
-      // session.update input is attacker-controlled; read the profile from the server.
-      if (trigger === 'update') {
-        return applySessionUser(token, await lookupSessionUser(token.sub), token.sub);
-      }
-      return token;
+      // Every session read revalidates account existence. Client update data is ignored.
+      const current = await lookupSessionUser(token.sub);
+      if (token.id && current?.id !== token.id) throw new Error('Account session revoked');
+      return applySessionUser(token, current, token.sub);
     },
 
     async session({ session, token }) {

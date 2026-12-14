@@ -141,8 +141,7 @@ for (const registered of [true, false]) {
       await onboarding.getByLabel('שם משפחה', { exact: true }).fill('חדש');
       await onboarding.getByLabel('טלפון', { exact: true }).fill('0501234567');
       await onboarding.getByRole('button', { name: 'לומד', exact: true }).click();
-      await onboarding.getByRole('checkbox', { name: 'אני מסכים לקבל עדכונים ותוכן שיווקי במייל (חובה)' }).check();
-      await onboarding.getByRole('button', { name: 'סיום הרשמה' }).click();
+      await onboarding.getByRole('button', { name: 'הרשמה וקבלת עדכונים' }).click();
       await expect(onboarding).toBeHidden();
       await page.getByRole('button', { name: 'אולי מאוחר יותר', exact: true }).click();
     }

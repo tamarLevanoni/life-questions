@@ -1,12 +1,10 @@
 'use client';
 
-import { useId } from 'react';
 import { signOut } from 'next-auth/react';
-import { Bell, LogOut, Pencil, Save, X } from 'lucide-react';
+import { LogOut, Pencil, Save, X } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
+import { AccountSettings } from './account-settings';
 import { useUserStore } from '@/lib/stores/user-store';
 import { GlassCard } from '@/components/ui/glass-card';
 import { ProfileSkeleton } from './profile-skeleton';
@@ -19,8 +17,6 @@ export function ProfileView() {
   const image = useUserStore((s) => s.image);
 
   const form = useProfileForm(user);
-  const consentId = useId();
-  const consentError = form.errors.marketingConsent?.message;
 
   if (!user) return <ProfileSkeleton />;
 
@@ -93,58 +89,7 @@ export function ProfileView() {
         </div>
 
         <div className="min-w-0 space-y-4 border-t border-border pt-4 md:border-t-0 md:border-s md:pt-0 md:ps-5">
-          <section aria-labelledby="preferences-heading">
-            <h2 id="preferences-heading" className="text-base font-semibold font-hebrew text-foreground mb-2 flex items-center gap-2">
-              <Bell className="w-4 h-4 text-teal-500" />
-              העדפות
-            </h2>
-
-            <div className="flex items-center gap-3">
-              {form.isEditing ? (
-                <>
-                  <Checkbox
-                    id={consentId}
-                    checked={form.marketingConsent}
-                    aria-required="true"
-                    aria-invalid={!!consentError}
-                    aria-describedby={consentError ? `${consentId}-error` : undefined}
-                    onCheckedChange={(checked) => form.setValue('marketingConsent', checked === true, { shouldValidate: true })}
-                  />
-                  <Label htmlFor={consentId} className="min-h-11 text-sm leading-relaxed font-hebrew cursor-pointer">
-                    אני מסכים לקבל עדכונים ותוכן שיווקי במייל (חובה)
-                  </Label>
-                </>
-              ) : (
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 ${
-                      user?.marketingConsent ? 'bg-teal-500 border-teal-500' : 'border-muted-foreground/40'
-                    }`}
-                  >
-                    {user?.marketingConsent && (
-                      <svg className="w-2.5 h-2.5 text-white" viewBox="0 0 10 10" fill="none">
-                        <path
-                          d="M1.5 5L4 7.5L8.5 2.5"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    )}
-                  </div>
-                  <p className="text-sm font-hebrew">
-                    {user?.marketingConsent
-                      ? 'מסכים לקבל עדכונים ותוכן שיווקי במייל'
-                      : 'טרם ניתנה הסכמה לעדכונים ותוכן שיווקי במייל'}
-                  </p>
-                </div>
-              )}
-            </div>
-            {form.isEditing && consentError && (
-              <p id={`${consentId}-error`} className="mt-2 text-sm text-destructive font-hebrew">{consentError}</p>
-            )}
-          </section>
+          <AccountSettings user={user} />
           <Button
             variant="outline"
             className="min-h-11 w-full gap-2 font-hebrew text-destructive border-destructive/30 hover:bg-destructive/5 hover:text-destructive hover:border-destructive"

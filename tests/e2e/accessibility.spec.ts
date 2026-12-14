@@ -67,7 +67,7 @@ test('login dialog opens by keyboard, traps focus, closes and returns focus', as
 test('onboarding errors remain accessible and leaving requires confirmation', async ({ page, context }) => {
   await login(context, false); await page.goto('/');
   const dialog = page.getByRole('dialog', { name: 'השלמת הרשמה' });
-  await dialog.getByRole('button', { name: 'סיום הרשמה' }).click();
+  await dialog.getByRole('button', { name: 'הרשמה וקבלת עדכונים' }).click();
   await expect(dialog.getByLabel('שם פרטי', { exact: true })).toHaveAttribute('aria-invalid', 'true');
   const results = await new AxeBuilder({ page }).include('[role=dialog]').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(results.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => ({ target: n.target, summary: n.failureSummary })) }))).toEqual([]);
@@ -76,3 +76,26 @@ test('onboarding errors remain accessible and leaving requires confirmation', as
   await page.getByRole('button', { name: 'חזור להרשמה' }).click();
   await expect(dialog).toBeVisible();
 });
+
+for (const theme of ['light', 'dark']) {
+  test(`${theme} account deletion dialog supports RTL, keyboard and narrow layouts`, async ({ page, context }, info) => {
+    await login(context);
+    await page.addInitScript(value => localStorage.setItem('theme', value), theme);
+    await page.goto('/profile');
+    const trigger = page.getByRole('button', { name: 'מחיקת החשבון', exact: true });
+    await trigger.focus(); await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'מחיקת החשבון' });
+    await expect(dialog.getByRole('button', { name: 'ביטול', exact: true })).toBeFocused();
+    for (let index = 0; index < 8; index++) {
+      await page.keyboard.press('Tab');
+      expect(await dialog.evaluate(node => node.contains(document.activeElement))).toBe(true);
+    }
+    const results = await new AxeBuilder({ page }).include('[role=dialog]').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(results.violations.map(v => ({ id: v.id, targets: v.nodes.map(n => n.target) }))).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    const screenshot = info.outputPath(`deletion-${theme}.png`);
+    await page.screenshot({ path: screenshot, fullPage: true });
+    await info.attach('Deletion confirmation', { path: screenshot, contentType: 'image/png' });
+    await page.keyboard.press('Escape'); await expect(trigger).toBeFocused();
+  });
+}

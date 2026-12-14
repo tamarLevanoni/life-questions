@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { Loader2 } from 'lucide-react';
+import { PrivacyNotice } from './registration-notice';
 import {
   Dialog,
   DialogContent,
@@ -119,9 +120,7 @@ export function LoginModal() {
           </button>
         </div>
 
-        <p className="mt-4 text-center text-xs text-muted-foreground font-hebrew">
-          בהתחברות אתה מסכים לתנאי השימוש ומדיניות הפרטיות
-        </p>
+        {/* <div className="mt-4"><PrivacyNotice /></div> */}
       </DialogContent>
     </Dialog>
   );

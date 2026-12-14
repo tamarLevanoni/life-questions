@@ -45,6 +45,7 @@ export function SessionUserSync() {
         setUser(userData);
         setAuthStatus('authenticated');
       } else {
+        setUser(null);
         setAuthStatus('registration-required');
       }
     } else if (status === 'unauthenticated') {

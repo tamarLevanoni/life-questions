@@ -31,12 +31,10 @@ export function useProfileForm(user: UserData | null) {
       phone: user?.phone ?? '',
       institutionName: user?.institutionName ?? '',
       occupations: user?.occupations ?? [],
-      marketingConsent: user?.marketingConsent ?? false,
     },
   });
 
   const selectedOccupations = useWatch({ control, name: 'occupations' });
-  const marketingConsent = useWatch({ control, name: 'marketingConsent' });
 
   const handleEdit = () => {
     reset({
@@ -45,7 +43,6 @@ export function useProfileForm(user: UserData | null) {
       phone: user?.phone ?? '',
       institutionName: user?.institutionName ?? '',
       occupations: user?.occupations ?? [],
-      marketingConsent: user?.marketingConsent ?? false,
     });
     setIsEditing(true);
   };
@@ -93,7 +90,6 @@ export function useProfileForm(user: UserData | null) {
     setValue,
     errors,
     selectedOccupations,
-    marketingConsent,
     handleEdit,
     handleCancel,
     toggleOccupation,
