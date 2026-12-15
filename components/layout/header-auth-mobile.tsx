@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signOut, useSession } from 'next-auth/react';
 import { LogOut, User } from 'lucide-react';
@@ -47,10 +46,10 @@ export function HeaderAuthMobile({ onClose }: { onClose: () => void }) {
         </div>
       </div>
       <div className={styles.mobileNav}>
-        <Link href="/profile" onNavigate={onClose}>
+        <a href="/profile">
           <User className="size-4" aria-hidden="true" />
           אזור אישי
-        </Link>
+        </a>
         <Button
           type="button"
           variant="ghost"

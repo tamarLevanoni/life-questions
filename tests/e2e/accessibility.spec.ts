@@ -10,7 +10,9 @@ for (const theme of ['light', 'dark']) {
       await page.goto(route);
       if (route === '/profile') await page.getByRole('button', { name: 'עריכת פרטים' }).click();
       await expect(page.locator('html')).toHaveClass(new RegExp(theme));
-      const results = await new AxeBuilder({ page }).include('main').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+      const scan = new AxeBuilder({ page }).include('main').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']);
+      if (route === '/') scan.include('header').include('footer');
+      const results = await scan.analyze();
       expect(results.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => ({ target: n.target, summary: n.failureSummary })) }))).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       const screenshot = info.outputPath(`${theme}.png`);

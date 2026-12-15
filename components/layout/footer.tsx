@@ -41,7 +41,11 @@ export function Footer() {
           <nav aria-labelledby="footer-site-heading">
             <h2 id="footer-site-heading">באתר</h2>
             <ul>
-              {siteLinks.map(({ href, label }) => <li key={href}><Link href={href}>{label}</Link></li>)}
+              {siteLinks.map(({ href, label }) => (
+                <li key={href}>
+                  {href === '/profile' ? <a href={href}>{label}</a> : <Link href={href}>{label}</Link>}
+                </li>
+              ))}
             </ul>
           </nav>
           <nav aria-labelledby="footer-more-heading">

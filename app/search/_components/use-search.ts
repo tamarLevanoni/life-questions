@@ -133,11 +133,12 @@ export function useSearch(initialFilters: UiSearchFilters, initialTab: SearchTab
 
   useEffect(() => {
     // קישור עם ערכי חיפוש מתחיל בקשה אחת ברגע שמצב ההתחברות מאפשר זאת.
-    if (!initialSearch.success || authStatus === 'idle' || initialSearchStarted.current) return;
-    if (authStatus !== 'authenticated') {
+    if (!initialSearch.success || initialSearchStarted.current) return;
+    if (authStatus === 'unauthenticated') {
       openLoginModal();
       return;
     }
+    if (authStatus !== 'authenticated') return;
     initialSearchStarted.current = true;
     void searchStories(initialSearch.data);
   }, [initialSearch, authStatus, openLoginModal, searchStories]);

@@ -1,11 +1,15 @@
 import { test, expect } from './fixtures';
+import { makeBundle } from '../fixtures/data';
 
 test('home shows the public example stories @smoke', async ({ page }) => {
   await page.goto('/');
   const examples = page.getByRole('region', { name: 'איך בנוי כל סיפור?' });
   await expect(examples.getByRole('article')).toHaveCount(3);
-  await expect(examples.getByRole('link', { name: /סיפור בדיקה 1/ })).toBeVisible();
-  await expect(examples.getByText('מה עושים במקרה הבדיקה?')).toHaveCount(3);
+  for (const story of makeBundle().featuredStories) {
+    const link = examples.getByRole('link', { name: story.title, exact: true });
+    await expect(link).toHaveAttribute('href', `/story/${story.id}`);
+    await expect(link).toContainText(story.legalQuestion);
+  }
 });
 
 test('a home example opens the matching full story @smoke', async ({ page }) => {

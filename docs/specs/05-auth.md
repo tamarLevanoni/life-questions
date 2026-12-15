@@ -31,6 +31,8 @@ User-store auth states are `idle`, `unauthenticated`, `registration-required`, `
 
 Content pages do not implement auth redirects. [`proxy.ts`](../../proxy.ts) checks the signed token's identity version for matched pages; it does not require completed registration. It does not match the search API, whose handler authenticates separately.
 
+The shared header and footer open the profile with a fresh document request so the proxy checks the session at the time the link is activated.
+
 Home examples and the weekly story use the ordinary story page and its expansion display rules. Previous/next controls and locked expansions open the existing login modal without navigating; incomplete registration uses existing onboarding. Expansion access waits for resolved auth status. After login/onboarding, a second click follows a neighbor link or opens the expansion. This UI rule does not restrict direct story URLs. The Core API sends expansion text only for a verified registered reader. Public story responses and home previews send `hasExpansion` so the page can display a locked panel when an expansion exists.
 
 [`session.ts`](../../lib/server/session.ts) defines the server checks. Search BFF, registration and story-question contact require a Google session. Profile updates additionally require an app user id and completed registration. General contact stays public. The onboarding modal handles `registration-required` users; it does not replace these server checks.

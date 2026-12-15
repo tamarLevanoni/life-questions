@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signOut, useSession } from 'next-auth/react';
 import { LogOut, User } from 'lucide-react';
@@ -51,10 +50,10 @@ export function HeaderAuthDesktop() {
         </div>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild className="min-h-11 cursor-pointer focus:bg-muted focus:text-foreground">
-          <Link href="/profile">
+          <a href="/profile">
             <User aria-hidden="true" />
             אזור אישי
-          </Link>
+          </a>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem

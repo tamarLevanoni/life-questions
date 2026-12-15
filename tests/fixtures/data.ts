@@ -53,7 +53,16 @@ export function makeBundle(): AppDataBundle {
     ],
     masechtot: [{ id: 'masechet-1', name: 'ברכות', orderIndex: 1, pages: [{ id: 'page-1', daf: 2, amud: 'a' }, { id: 'page-2', daf: 3, amud: 'a' }] }],
     shuSections: [{ id: 'section-1', name: 'אורח חיים', simanim: [{ id: 'siman-1', siman: 1, title: 'סימן בדיקה' }] }],
-    featuredStories: [makeStory(1), makeStory(2), makeStory(3)], weeklyStory: makeStory(4),
+    featuredStories: [1, 2, 3].map(index => ({
+      ...makeStory(index),
+      legalQuestion: `מה עושים במקרה הבדיקה מספר ${index}?`,
+    })),
+    weeklyStory: {
+      ...makeStory(4),
+      shasRefs: [{ shasPageId: 'page-1', sourceText: 'מקור בדיקה', shasPage: {
+        id: 'page-1', daf: 2, amud: 'a', masechet: { id: 'masechet-1', name: 'ברכות', orderIndex: 1 },
+      } }],
+    },
   };
 }
 

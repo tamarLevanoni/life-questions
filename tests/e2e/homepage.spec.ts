@@ -51,6 +51,7 @@ test('home search sends a query through the search page and the weekly player wa
   await expect(weekly.getByText('ספר בדיקה', { exact: true })).toBeVisible();
   await expect(weekly.getByText('נושא בדיקה', { exact: true })).toBeVisible();
   await expect(weekly.getByText('זו תשובה קצרה לבדיקה.')).toHaveCount(0);
+  await expect(weekly.getByText(/מקור בדיקה|ברכות/)).toHaveCount(0);
   await expect(weekly.locator('iframe')).toHaveCount(0);
   const play = weekly.getByRole('button', { name: 'לצפייה בסרטון' });
   const thumbnail = play.locator('img');

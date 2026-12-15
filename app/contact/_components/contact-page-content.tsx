@@ -3,22 +3,29 @@
 import { useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useStoriesStore } from '@/lib/stores/stories-store';
+import { useUserStore } from '@/lib/stores/user-store';
 import { ContactForm } from './contact-form';
 import { ContactSidebar } from './contact-sidebar';
 
 export function ContactPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const authStatus = useUserStore((s) => s.authStatus);
+  const isStoryContact = searchParams.get('category') === 'story_question';
   const storyId    = searchParams.get('storyId');
   const storyTitle = searchParams.get('storyTitle');
   const storyInStore = useStoriesStore((s) => storyId ? s.stories[storyId] : undefined);
   const storyMissing = !!storyId && !storyInStore;
+  const waitingForAuth = isStoryContact && authStatus === 'idle';
+  const redirectTo = isStoryContact && authStatus === 'unauthenticated'
+    ? '/contact?alert=auth-contact'
+    : storyMissing ? '/contact' : null;
 
   useEffect(() => {
-    if (storyMissing) router.replace('/contact');
-  }, [storyMissing, router]);
+    if (!waitingForAuth && redirectTo) router.replace(redirectTo);
+  }, [waitingForAuth, redirectTo, router]);
 
-  if (storyMissing) return null;
+  if (waitingForAuth || redirectTo) return null;
 
   return (
     <>

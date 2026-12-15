@@ -18,13 +18,20 @@ test('valid general contact is submitted once and confirms success @smoke', asyn
   expect(submissions[0].body).toMatchObject(validContact);
 });
 
-test('failed contact submission preserves the entered message', async ({ page, request }) => {
+test('failed contact submission preserves a long message', async ({ page, request }, info) => {
+  if (info.project.name === 'mobile-chromium') await page.setViewportSize({ width: 360, height: 800 });
   await request.post(`${backendOrigin}/__test/contact-failure`, { headers: { 'x-api-secret': apiSecret } });
   await page.goto('/contact'); await fillContact(page);
-  await page.getByRole('button', { name: 'שלח פנייה' }).click();
+  const message = page.getByPlaceholder('כתוב את הודעתך כאן...');
+  const longMessage = `${validContact.message}\n`.repeat(35).trim();
+  await message.fill(longMessage);
+  const submit = page.getByRole('button', { name: 'שלח פנייה' });
+  await submit.scrollIntoViewIfNeeded();
+  await expect(submit).toBeInViewport();
+  await submit.click();
   await expect(page.getByRole('status')).toBeVisible();
   await expect(page.getByRole('button', { name: 'שלח פנייה' })).toBeEnabled();
   await expect.poll(async () => (await backendRequests(request)).filter(r => r.path === '/api/contact').length).toBe(1);
-  await expect(page.getByPlaceholder('כתוב את הודעתך כאן...')).toHaveValue(validContact.message);
+  await expect(message).toHaveValue(longMessage);
   await expect(page.getByRole('dialog')).toBeHidden();
 });
