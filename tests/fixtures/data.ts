@@ -37,7 +37,7 @@ export function makeBundle(): AppDataBundle {
   return {
     books: [
       { id: 'book-1', name: 'ספר בדיקה', orderIndex: 1, coverUrl: null },
-      { id: 'book-2', name: 'שאלות מהחיים 1 - הלכות אבידה ומציאה, פקדון ושכירות', orderIndex: 2, coverUrl: null },
+      { id: 'book-2', name: 'שאלות מהחיים 1 - הלכות אבידה ומציאה, פקדון ושכירות', orderIndex: 2, coverUrl: 'https://res.cloudinary.com/dasrirtzp/image/upload/stories-app/books-images/1_cover.png' },
       { id: 'book-3', name: 'שאלות מהחיים 2 - דיני שאלה ודיני שכירות פועלים', orderIndex: 3, coverUrl: null },
       { id: 'book-4', name: 'שאלות מהחיים 3 - דיני מום במקח, גזילה וגניבה', orderIndex: 4, coverUrl: null },
       { id: 'book-5', name: 'ספר בדיקה נוסף 5', orderIndex: 5, coverUrl: null },

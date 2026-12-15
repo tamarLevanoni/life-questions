@@ -1,12 +1,12 @@
 'use client';
 
 import type { CSSProperties } from 'react';
-import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import surface from '@/components/layout/brand-surface.module.css';
-import { getBookIcon } from '@/lib/config/category-colors';
 import { useAppDataStore } from '@/lib/stores/app-data-store';
+import { BookCover } from './book-cover';
 import { HOME_CONTENT } from './home-content';
+import { MotionScene } from './motion-scene';
 import styles from './books-shop-section.module.css';
 
 const { shop } = HOME_CONTENT;
@@ -39,21 +39,18 @@ export function BooksShopSection() {
           </Button>
         </div>
         {sortedBooks.length > 0 && (
-          <div className={styles.ringStage} aria-hidden="true">
-            <div className={styles.floor} />
-            <div className={styles.ring} style={{ '--book-step': `${360 / sortedBooks.length}deg` } as CSSProperties}>
-              {sortedBooks.map((book, index) => {
-                const Icon = getBookIcon(book.name);
-                return (
+          <MotionScene>
+            <div className={styles.ringStage} aria-hidden="true">
+              <div className={styles.floor} />
+              <div className={styles.ring} style={{ '--book-step': `${360 / sortedBooks.length}deg` } as CSSProperties}>
+                {sortedBooks.map((book, index) => (
                   <div key={book.id} className={styles.ringItem} style={{ '--book-index': index } as CSSProperties}>
-                    {book.coverUrl
-                      ? <Image src={book.coverUrl} alt="" width={120} height={180} />
-                      : <div className={styles.coverFallback}><Icon /></div>}
+                    <BookCover book={book} sizes="(max-width: 720px) 84px, 120px" className={styles.ringCover} />
                   </div>
-                );
-              })}
+                ))}
+              </div>
             </div>
-          </div>
+          </MotionScene>
         )}
       </div>
     </section>

@@ -1,6 +1,8 @@
+import { CircleCheckBig, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import surface from '@/components/layout/brand-surface.module.css';
 import { HOME_CONTENT } from './home-content';
+import { WhatsAppPhone } from './whatsapp-phone';
 import styles from './whatsapp-section.module.css';
 
 const { whatsapp } = HOME_CONTENT;
@@ -15,32 +17,26 @@ export function WhatsAppSection() {
             {whatsapp.titleLines[0]}<br /><em>{whatsapp.titleLines[1]}</em>
           </h2>
           <p className={styles.lead}>{whatsapp.description}</p>
-          <ul className={styles.perks}>{whatsapp.points.map(point => <li key={point}>{point}</li>)}</ul>
+          <ul className={styles.perks}>
+            {whatsapp.points.map(point => (
+              <li key={point}>
+                <CircleCheckBig className={styles.perkCheck} aria-hidden="true" />
+                <strong>{point}</strong>
+              </li>
+            ))}
+          </ul>
           <div className={styles.actions}>
             {whatsapp.ctas.map(({ label, href }, index) => (
               <Button key={href} asChild className={`${surface.action} ${index === 0 ? styles.primary : `${surface.outlineAction} ${styles.secondary}`}`}>
-                <a href={href} target="_blank" rel="noopener noreferrer">{label}</a>
+                <a href={href} target="_blank" rel="noopener noreferrer">
+                  <MessageCircle aria-hidden="true" />
+                  {label}
+                </a>
               </Button>
             ))}
           </div>
         </div>
-        <figure className={styles.phone}>
-          <div className={styles.screen}>
-            <div className={styles.chatHeader}>
-              <div className={styles.avatar} aria-hidden="true" />
-              <div>
-                <b>{whatsapp.chat.name}</b>
-                <small>{whatsapp.chat.description}</small>
-              </div>
-            </div>
-            <ul className={styles.chat}>
-              {whatsapp.chat.messages.map(({ author, text }) => (
-                <li key={text} className={`${styles.message} ${author === 'teacher' ? styles.teacher : ''}`}>{text}</li>
-              ))}
-            </ul>
-          </div>
-          <figcaption className={styles.caption}>המחשה של שיחה בקבוצת המורים</figcaption>
-        </figure>
+        <WhatsAppPhone />
       </div>
     </section>
   );

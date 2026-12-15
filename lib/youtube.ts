@@ -1,22 +1,34 @@
-/** מחלץ מזהה וידאו מקישור מקוצר או מהפרמטר v בכתובת רגילה. */
+const youtubeHosts = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com']);
+
+/** מחלץ מזהה מקישורי צפייה, שיתוף והטמעה של YouTube. */
 function extractVideoId(url: string): string | null {
-  try {
-    const parsed = new URL(url);
-    if (parsed.hostname === 'youtu.be') return parsed.pathname.slice(1);
-    return parsed.searchParams.get('v');
-  } catch {
-    return null;
+  if (!URL.canParse(url)) return null;
+  const parsed = new URL(url);
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+
+  const [, kind, id] = parsed.pathname.split('/');
+  let videoId: string | null | undefined;
+  if (parsed.hostname === 'youtu.be') {
+    videoId = kind;
+  } else if (youtubeHosts.has(parsed.hostname)) {
+    if (kind === 'watch') videoId = parsed.searchParams.get('v');
+    if (kind === 'embed' || kind === 'shorts' || kind === 'live') videoId = id;
   }
+
+  return videoId && /^[\w-]{11}$/.test(videoId) ? videoId : null;
 }
 
-/** בונה כתובת להטמעה ולהפעלה לפי בחירה, עם הכתובת המקורית כברירת מחדל אם לא זוהה מזהה. */
-export function getYouTubeEmbedUrl(url: string, autoplay = false): string {
+export function getYouTubePlayerUrl(url: string, { autoplay = false, controls = true } = {}): string | null {
   const videoId = extractVideoId(url);
-  if (videoId) {
-    const params = `controls=0&rel=0&cc_load_policy=0&modestbranding=1&enablejsapi=1${autoplay ? '&autoplay=1' : ''}`;
-    return `https://www.youtube-nocookie.com/embed/${videoId}?${params}`;
-  }
-  return url;
+  if (!videoId) return null;
+
+  const params = `controls=${controls ? 1 : 0}&rel=0&cc_load_policy=0&modestbranding=1&enablejsapi=1${autoplay ? '&autoplay=1' : ''}`;
+  return `https://www.youtube-nocookie.com/embed/${videoId}?${params}`;
+}
+
+/** משמר את הגדרות ההטמעה ואת הקישור החלופי בעמודי הסיפור. */
+export function getYouTubeEmbedUrl(url: string, autoplay = false): string {
+  return getYouTubePlayerUrl(url, { autoplay, controls: false }) ?? url;
 }
 
 /** בונה כתובת לתמונה שאפשר להציג לפני טעינת הנגן. */

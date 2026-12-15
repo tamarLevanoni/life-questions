@@ -2,7 +2,7 @@ import { test, expect } from './fixtures';
 
 test('home shows the public example stories @smoke', async ({ page }) => {
   await page.goto('/');
-  const examples = page.getByRole('region', { name: 'ככה בנוי כל סיפור' });
+  const examples = page.getByRole('region', { name: 'איך בנוי כל סיפור?' });
   await expect(examples.getByRole('article')).toHaveCount(3);
   await expect(examples.getByRole('link', { name: /סיפור בדיקה 1/ })).toBeVisible();
   await expect(examples.getByText('מה עושים במקרה הבדיקה?')).toHaveCount(3);

@@ -1,0 +1,6 @@
+.scene {
+  min-width: 0;
+  --home-motion-play-state: paused;
+}
+
+.scene[data-motion-visible='true'] { --home-motion-play-state: running; }

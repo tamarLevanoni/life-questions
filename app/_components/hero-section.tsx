@@ -1,14 +1,14 @@
-import Image from 'next/image';
-import { BookOpen, CircleHelp, Search, Video } from 'lucide-react';
+import { BookOpen, Gift, Scale, Search, Video } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import surface from '@/components/layout/brand-surface.module.css';
 import { MAX_SEARCH_QUERY_LENGTH } from '@/lib/schemas/search';
+import { HeroArt } from './hero-art';
 import { HOME_CONTENT } from './home-content';
 import styles from './hero-section.module.css';
 
 const { hero } = HOME_CONTENT;
-const offerIcons = [BookOpen, Video, Search, CircleHelp];
+const offerIcons = [BookOpen, Video, Scale, Gift];
 
 export function HeroSection() {
   return (
@@ -18,9 +18,14 @@ export function HeroSection() {
           <h1 id="home-title" className={styles.title}>
             <span className={styles.firstLine}>{hero.titleLines[0]}</span>
             {' '}
-            <span className={styles.secondLine}>{hero.titleLines[1]}</span>
+            <span className={styles.secondLine}>
+              {hero.titleLines[1]}
+              <svg className={styles.underline} viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true">
+                <path pathLength="1" d="M398 14 C330 30 290 2 230 14 S120 28 70 12 S12 8 2 20" />
+              </svg>
+            </span>
           </h1>
-          <p className={styles.description}>{hero.description}</p>
+          <p className={styles.description}>{hero.descriptionLead}<strong>{hero.descriptionHighlight}</strong>{hero.descriptionRest}</p>
           <form action="/search" method="get" role="search" className={styles.search}>
             <label htmlFor="home-search-query" className="sr-only">{hero.search.label}</label>
             <Search aria-hidden="true" />
@@ -42,24 +47,7 @@ export function HeroSection() {
             })}
           </ul>
         </div>
-        <div className={styles.art}>
-          <div className={styles.halo} aria-hidden="true" />
-          <Image
-            src="/images/home/hero-boy-book.webp"
-            alt="נער לומד מספר פתוח"
-            width={1000}
-            height={1094}
-            sizes="(max-width: 540px) 90vw, 490px"
-          />
-          <div className={styles.stamp}>
-            <svg viewBox="0 0 140 140" aria-hidden="true">
-              <path id="home-stamp-ring" d="M 70,126 a 56,56 0 1,1 0,-112 a 56,56 0 1,1 0,112" fill="none" />
-              <text textAnchor="middle"><textPath href="#home-stamp-ring" startOffset="50%">{hero.stamp.ring}</textPath></text>
-            </svg>
-            <b><small>{hero.stamp.small}</small>{hero.stamp.label}</b>
-            <span className="sr-only">{hero.stamp.ring}</span>
-          </div>
-        </div>
+        <HeroArt />
       </div>
     </section>
   );

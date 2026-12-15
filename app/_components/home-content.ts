@@ -1,11 +1,18 @@
 import { SHOP_URL } from '@/lib/config/shop';
 import { TEACHERS_GROUP_URL, WHATSAPP_GROUP_URL } from '@/lib/config/whatsapp';
 
+const descriptionLead = 'מאגר של ';
+const descriptionHighlight = 'יותר מ־1,000 סיפורים קצרים מהחיים';
+const descriptionRest = '. בכל סיפור שאלה הלכתית, תשובה ברורה ומקורות בגמרא ובשולחן ערוך. מוכן לשיעור בכיתה, לשולחן השבת וללימוד.';
+
 /** Approved homepage copy. Stories, books and topics come from the existing app-data store. */
 export const HOME_CONTENT = {
   hero: {
     titleLines: ['מחברים את השולחן ערוך', 'לחיי המעשה'],
-    description: 'מאגר של יותר מ־1,000 סיפורים קצרים מהחיים. בכל סיפור שאלה הלכתית, תשובה ברורה ומקורות בגמרא ובשולחן ערוך. מוכן לשיעור בכיתה, לשולחן השבת וללימוד.',
+    description: `${descriptionLead}${descriptionHighlight}${descriptionRest}`,
+    descriptionLead,
+    descriptionHighlight,
+    descriptionRest,
     search: {
       label: 'חיפוש סיפור',
       placeholder: 'מה קרה? למשל: מצאתי ארנק ברחוב',
@@ -18,6 +25,10 @@ export const HOME_CONTENT = {
       { lead: 'שאלה שבועית', text: 'עם הגרלה' },
     ],
     stamp: { small: 'הכול', label: 'חינם', ring: 'סיפורים · סרטונים · ללא תשלום · עם הרשמה ·' },
+    illustration: {
+      story: 'סיפור מהחיים',
+      law: { lead: 'וזה מה שאומרת', emphasis: 'ההלכה' },
+    },
   },
   audience: {
     title: 'למי זה מתאים?',
@@ -78,15 +89,14 @@ export const HOME_CONTENT = {
   },
   examples: {
     eyebrow: 'דוגמאות מהאוסף',
-    title: 'ככה בנוי כל סיפור',
+    title: 'איך בנוי כל סיפור?',
     description: 'סיפור קצר, שאלה אחת, ותשובה עם מקורות.',
     steps: [
-      { title: 'סיפור', description: 'מקרה מהחיים' },
-      { title: 'שאלה', description: 'פתח לדיון' },
-      { title: 'תשובה', description: 'ההלכה בקצרה' },
-      { title: 'הרחבה', description: 'הסבר ומקורות' },
+      { title: 'סיפור', description: 'סיפור קצר מהחיים' },
+      { title: 'שאלה', description: 'התמודדות עם השאלה' },
+      { title: 'תשובה', description: 'גילוי התשובה הקצרה' },
+      { title: 'הרחבה', description: 'העמקה במקורות' },
     ],
-    answerLabel: 'לתשובה',
   },
   weeklyQuestion: {
     title: 'השאלה השבועית',

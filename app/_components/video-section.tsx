@@ -1,14 +1,11 @@
 'use client';
 
-import { useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
-import { Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import surface from '@/components/layout/brand-surface.module.css';
 import { useAppDataStore } from '@/lib/stores/app-data-store';
-import { getYouTubeEmbedUrl } from '@/lib/youtube';
 import { HOME_CONTENT } from './home-content';
+import { WeeklyStoryVideo } from './weekly-story-video';
 import styles from './video-section.module.css';
 
 const { weeklyStory: content } = HOME_CONTENT;
@@ -16,7 +13,6 @@ const { weeklyStory: content } = HOME_CONTENT;
 export function VideoSection() {
   const story = useAppDataStore(state => state.weeklyStory);
   const book = useAppDataStore(state => state.books.find(item => item.id === story?.bookId));
-  const [started, setStarted] = useState(false);
 
   return (
     <section id="story" aria-labelledby="home-weekly-story-title" className={`${surface.section} ${styles.section} scroll-mt-[calc(var(--site-header-height)+1rem)]`}>
@@ -41,21 +37,7 @@ export function VideoSection() {
             </div>
             <div className={styles.page}>
               {story.videoUrl && (
-                <div className={styles.player}>
-                  {started ? (
-                    <iframe
-                      src={getYouTubeEmbedUrl(story.videoUrl, true)}
-                      title={story.title}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                    />
-                  ) : (
-                    <button type="button" className={styles.poster} onClick={() => setStarted(true)}>
-                      {story.imageUrl && <Image unoptimized src={story.imageUrl} alt="" fill sizes="(max-width: 1020px) 90vw, 50vw" />}
-                      <span className={styles.play}><Play aria-hidden="true" />{content.playLabel}</span>
-                    </button>
-                  )}
-                </div>
+                <WeeklyStoryVideo key={story.videoUrl} url={story.videoUrl} title={story.title} posterUrl={story.imageUrl} />
               )}
               <p className={styles.question}>{story.legalQuestion}</p>
               <Button asChild className={surface.action}>

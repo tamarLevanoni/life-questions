@@ -1,27 +1,32 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import surface from '@/components/layout/brand-surface.module.css';
-import { getBookIcon, getCategoryColor } from '@/lib/config/category-colors';
+import { getCategoryColor } from '@/lib/config/category-colors';
 import { useAppDataStore } from '@/lib/stores/app-data-store';
+import { BookCover } from './book-cover';
 import { HOME_CONTENT } from './home-content';
 import styles from './books-gallery-section.module.css';
 
 const { books: content } = HOME_CONTENT;
-const subjectLabels: Record<string, string> = {
-  'ברכות מהחיים': 'ברכות',
-  'חיים של תפילה': 'תפילה',
-  'פותחים שולחן שבת': 'שבת',
+const subjectVolumes: Record<string, { label: string; volume: string }> = {
+  'ברכות מהחיים': { label: 'ברכות', volume: 'brachot' },
+  'חיים של תפילה': { label: 'תפילה', volume: 'tfila' },
+  'פותחים שולחן שבת': { label: 'שבת', volume: 'shabbat' },
 };
 
 function bookDisplay(name: string) {
   const numbered = name.match(/^שאלות מהחיים\s+([1-8])\s*[-–—־]\s*(.+)$/);
-  if (!numbered) return { description: name, label: subjectLabels[name] };
+  if (!numbered) return {
+    description: name,
+    label: subjectVolumes[name]?.label,
+    volume: subjectVolumes[name]?.volume,
+  };
   return {
     description: numbered[2].replace(/(^|[\s,])(ו?)(?:הלכות|דיני)\s+/g, '$1$2'),
     label: `${content.numberedBookPrefix} ${numbered[1]}`,
+    volume: numbered[1],
   };
 }
 
@@ -43,18 +48,16 @@ export function BooksGallerySection() {
           <>
             <ul className={styles.shelf}>
               {sortedBooks.map((book, index) => {
-                const { description, label } = bookDisplay(book.name);
-                const Icon = getBookIcon(book.name);
+                const { description, label, volume } = bookDisplay(book.name);
                 return (
                   <li key={book.id}>
                     <Link
                       href={{ pathname: '/search', query: { bookId: book.id } }}
                       aria-label={book.name}
-                      className={`${styles.book} ${getCategoryColor(index).bg}`}
+                      className={volume ? styles.book : `${styles.book} ${getCategoryColor(index).bg}`}
+                      data-volume={volume}
                     >
-                      {book.coverUrl
-                        ? <Image src={book.coverUrl} alt="" width={72} height={108} className={styles.cover} />
-                        : <span className={styles.fallback}><Icon aria-hidden="true" /></span>}
+                      <BookCover book={book} sizes="(max-width: 1020px) 62px, 72px" className={styles.cover} />
                       <span className={styles.description}>{description}</span>
                       {label && <span className={styles.label}>{label}</span>}
                     </Link>

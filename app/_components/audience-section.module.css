@@ -20,6 +20,10 @@
 .panel li { display: flex; align-items: start; gap: 8px; }
 .panel li > svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--home-accent-text); }
 .cta { margin-top: 10px; }
+@media (prefers-reduced-motion: no-preference) {
+  .panel:not([hidden]) { animation: enter-audience .32s ease-out; }
+  @keyframes enter-audience { from { opacity: .85; transform: translateY(5px); } }
+}
 @media (max-width: 1180px) { .tile { width: 110px; min-height: 110px; } }
 @media (max-width: 1020px) {
   .box { grid-template-columns: minmax(0, 1fr); }

@@ -1,0 +1,59 @@
+.art { justify-self: center; width: min(100%, 490px); }
+.illustration { position: relative; isolation: isolate; }
+.illustration img { width: 100%; height: auto; filter: drop-shadow(0 30px 40px rgb(5 10 30 / 45%)); }
+.halo { position: absolute; inset: 4% 8% 10%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgb(170 215 255 / 35%), transparent); filter: blur(20px); }
+
+.stamp { position: absolute; bottom: 2%; left: 0; display: grid; place-items: center; width: 132px; height: 132px; border-radius: 50%; background: var(--home-teal); color: var(--home-on-teal); box-shadow: 0 14px 30px -12px rgb(0 0 0 / 60%); }
+.stamp svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stamp text { font: 600 12.6px var(--font-hebrew), sans-serif; fill: currentColor; letter-spacing: .5px; }
+.stamp b { font: 400 30px/.9 var(--font-noa-shalev-face, var(--font-hebrew)), sans-serif; text-align: center; }
+.stamp small { display: block; font-size: 14px; }
+
+.annotations { position: absolute; inset: 0; pointer-events: none; }
+.note { position: absolute; z-index: 1; padding: 8px 14px; border-radius: 10px; background: var(--home-inverse); color: var(--home-on-orange); font: 400 clamp(16px, 2vw, 24px)/1.1 var(--font-noa-shalev-face, var(--font-hebrew)), sans-serif; box-shadow: 0 12px 22px -12px rgb(0 0 0 / 55%); }
+.note small { display: block; font: 700 clamp(11px, 1.2vw, 15px)/1.1 var(--font-hebrew), sans-serif; }
+.note strong { display: block; font-weight: 400; }
+.storyNote { top: 3%; left: 0; transform: rotate(-4deg); }
+.lawNote { bottom: 4%; right: 0; transform: rotate(3deg); background: var(--home-orange); }
+.arrow { position: absolute; fill: none; stroke: var(--home-inverse); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.storyArrow { top: 9%; left: 21%; width: 22%; height: 12%; }
+.lawArrow { bottom: 12%; right: 14%; width: 15%; height: 11%; }
+
+.sparks { position: absolute; left: 52%; bottom: 32%; pointer-events: none; }
+.sparks i { position: absolute; width: var(--spark-size, 4px); aspect-ratio: 1; border-radius: 50%; background: #d2f2ff; box-shadow: 0 0 9px #9edcff; opacity: 0; }
+.sparks i:nth-child(2n) { --spark-size: 6px; --spark-drift: -25px; }
+.sparks i:nth-child(2) { --spark-delay: -1.4s; }
+.sparks i:nth-child(3) { --spark-delay: -2.2s; --spark-drift: 28px; }
+.sparks i:nth-child(4) { --spark-delay: -3s; }
+.sparks i:nth-child(5) { --spark-delay: -3.8s; --spark-drift: 9px; }
+.sparks i:nth-child(6) { --spark-delay: -4.3s; --spark-drift: -8px; }
+.sparks i:nth-child(7) { --spark-delay: -.7s; --spark-drift: 36px; }
+
+@media (max-width: 1020px) { .art { width: min(86%, 460px); margin-top: 8px; } }
+@media (max-width: 720px) {
+  .art { width: 100%; max-width: 460px; }
+  .stamp { width: 96px; height: 96px; }
+  .stamp b { font-size: 22px; }
+  .stamp small { font-size: 11px; }
+  .note { padding: 6px 8px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stamp svg {
+    animation: turn-stamp 22s linear infinite;
+    animation-play-state: var(--home-motion-play-state, paused);
+  }
+
+  .sparks i {
+    animation: rise-from-book 4.8s var(--spark-delay, 0s) ease-out infinite;
+    animation-play-state: var(--home-motion-play-state, paused);
+  }
+
+  @keyframes turn-stamp { to { transform: rotate(-360deg); } }
+  @keyframes rise-from-book {
+    0% { opacity: 0; transform: translate(0, 0) scale(.65); }
+    22% { opacity: .95; }
+    72% { opacity: .63; }
+    100% { opacity: 0; transform: translate(var(--spark-drift, 15px), clamp(-132px, -12vw, -75px)) scale(.35); }
+  }
+}
