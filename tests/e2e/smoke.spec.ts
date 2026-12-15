@@ -2,8 +2,10 @@ import { test, expect } from './fixtures';
 
 test('home shows the public example stories @smoke', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'דוגמאות לסיפורים' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /סיפור בדיקה 1/ })).toBeVisible();
+  const examples = page.getByRole('region', { name: 'ככה בנוי כל סיפור' });
+  await expect(examples.getByRole('article')).toHaveCount(3);
+  await expect(examples.getByRole('link', { name: /סיפור בדיקה 1/ })).toBeVisible();
+  await expect(examples.getByText('מה עושים במקרה הבדיקה?')).toHaveCount(3);
 });
 
 test('a home example opens the matching full story @smoke', async ({ page }) => {

@@ -1,9 +1,11 @@
 .section { background: var(--home-sand); overflow: clip; }
 .layout { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
+.heading h2 { font-size: clamp(30px, 3vw, 42px); }
+.heading p { margin-top: 8px; color: var(--home-muted); }
 /* Four static content steps; the three story cards are shown together. */
 .steps { display: grid; gap: 8px; margin-top: 22px; list-style: none; }
 .step { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 14px; padding: 12px 14px; border-radius: 14px; }
-.number { grid-row: span 2; width: 44px; color: var(--home-accent-text); font-family: var(--font-noa-shalev-face, var(--font-hebrew)), sans-serif; font-size: 30px; font-weight: 400; text-align: center; }
+.icon { grid-row: span 2; width: 28px; height: 28px; color: var(--home-accent-text); }
 .step b { font-weight: 400; font-family: var(--font-noa-shalev-face, var(--font-hebrew)), sans-serif; font-size: 21px; line-height: 1.2; }
 .step p { color: var(--home-muted); font-size: 15px; }
 .scene { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 140px 18px; min-width: 0; padding-block: 12px; isolation: isolate; }
@@ -13,7 +15,7 @@
 .card p { color: var(--home-inverse-muted); font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; }
 .card a { display: inline-flex; align-items: center; min-height: 44px; color: var(--home-orange); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .bookStage { position: absolute; z-index: 0; left: 50%; top: 50%; width: clamp(300px, 28vw, 420px); aspect-ratio: 1.5; transform: translate(-50%, -50%); perspective: 1300px; pointer-events: none; }
-.bookFloat { position: absolute; inset: 0; transform-style: preserve-3d; animation: float 7s ease-in-out infinite; }
+.bookFloat { position: absolute; inset: 0; transform-style: preserve-3d; }
 .book { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(52deg) rotateZ(-10deg); }
 .cover { position: absolute; inset: -3.5% -4%; border-radius: 10px; background: linear-gradient(135deg, #3b2617, #1c120b 60%, #2a1a10); box-shadow: 0 60px 70px -24px rgb(60 30 0 / 60%); transform: translateZ(-14px); }
 .cover::after { content: ''; position: absolute; inset: 4px; border: 1px solid rgb(240 183 94 / 30%); border-radius: 8px; }
@@ -28,11 +30,9 @@
 .text i { background: repeating-linear-gradient(to bottom, rgb(40 28 16 / 50%) 0 1.5px, transparent 1.5px 5px); }
 .text i:nth-child(2) { background: repeating-linear-gradient(to bottom, rgb(30 20 10 / 70%) 0 2.5px, transparent 2.5px 7px); }
 .shadow { position: absolute; inset-inline: 8%; bottom: -28%; height: 32%; border-radius: 50%; background: radial-gradient(closest-side, rgb(80 40 0 / 45%), transparent); filter: blur(8px); }
-@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
 @media (max-width: 1020px) { .layout { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 720px) {
   .scene { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 180px; }
   .card:nth-of-type(3) { grid-column: auto; width: 100%; }
   .bookStage { top: 80px; width: min(76vw, 320px); }
 }
-@media (prefers-reduced-motion: reduce) { .bookFloat { animation: none; } }

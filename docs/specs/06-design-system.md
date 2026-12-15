@@ -25,11 +25,11 @@ The site currently combines teal/blue/orange brand accents, light/dark themes, t
 
 `GlassCard`, `SectionHeader`, `PageShell` and `MotionFadeIn` are existing reuse points, not a mandate that every future card must look like glass or every heading have one size. Change the primitive when its shared design changes; avoid fighting it with repeated overrides.
 
-## Shared shell and prepared home styles
+## Shared shell and homepage
 
 Stage 3 of the [home integration plan](../planning/homepage-integration.md) applies [`brand-surface`](../../components/layout/brand-surface.module.css) and [`brand-shell`](../../components/layout/brand-shell.module.css) to the shared header and footer. The full-width sticky header uses a navy surface, the brand mark and an orange shop link. On narrow screens, a disclosure contains the navigation, shop and account actions. It closes on navigation, when focus leaves it and on Escape, which returns focus to the trigger. The footer uses a deeper navy surface. At widths up to 720px, the site links and additional links sit in two columns, with the brand, contact details and legal links spanning the full content width.
 
-The shell uses the existing Heebo body font and Secular One heading font. The scope class supplies local semantic roles for paper, sand and inverse surfaces, with values for both themes. The prepared home section CSS Modules are for stage 4. Section layouts and decorations stay local. Button and Input styles are opt-in classes for the existing primitives.
+The shell and homepage use the existing Heebo body font and Secular One heading font. The scope class supplies local semantic roles for paper, sand and inverse surfaces, with values for both themes. The [homepage](../../app/page.tsx) composes the approved sections with local CSS Modules. Audience selection uses RTL Radix tabs laid out in two columns on narrow screens. The book shelf scrolls horizontally on narrow screens, and the story examples follow the content explanation in a single column. The FAQ uses native disclosures. Button and Input styles are opt-in classes for the existing primitives.
 
 ## Search presentation
 

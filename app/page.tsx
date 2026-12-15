@@ -1,37 +1,34 @@
 import type { Metadata } from 'next';
 import { PageShell } from '@/components/common/page-shell';
-import { HeroSection } from './_components/hero-section';
-import { IntroTextSection } from './_components/intro-text-section';
-import { VideoSection } from './_components/video-section';
+import surface from '@/components/layout/brand-surface.module.css';
+import { AudienceSection } from './_components/audience-section';
 import { BooksGallerySection } from './_components/books-gallery-section';
 import { BooksShopSection } from './_components/books-shop-section';
-import { FeaturesSection } from './_components/features-section';
-import { HowItWorksSection } from './_components/how-it-works-section';
+import { HeroSection } from './_components/hero-section';
+import { HomeAboutSection } from './_components/home-about-section';
+import { HOME_CONTENT } from './_components/home-content';
 import { StoryExamplesList } from './_components/story-examples-list';
+import { VideoSection } from './_components/video-section';
 import { WeeklyQuestionSection } from './_components/weekly-question-section';
 import { WhatsAppSection } from './_components/whatsapp-section';
-import { HomeCTASection } from './_components/home-cta-section';
 
 export const metadata: Metadata = {
   title: 'שאלות מהחיים — מאגר סיפורים הלכתיים',
-  description:
-    'מאגר סיפורים הלכתיים מסודרים לפי סדר הש״ס, שולחן ערוך ונושאים. חיפוש מבוסס AI.',
+  description: HOME_CONTENT.hero.description,
 };
 
 export default function Home() {
   return (
-    <PageShell fullWidth>
+    <PageShell fullWidth className={surface.surface}>
       <HeroSection />
-      <IntroTextSection />
+      <AudienceSection />
       <VideoSection />
-      <HowItWorksSection />
-      <FeaturesSection />
       <BooksGallerySection />
-      <BooksShopSection />
       <StoryExamplesList />
       <WeeklyQuestionSection />
       <WhatsAppSection />
-      <HomeCTASection />
+      <BooksShopSection />
+      <HomeAboutSection />
     </PageShell>
   );
 }

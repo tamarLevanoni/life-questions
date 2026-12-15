@@ -1,149 +1,64 @@
-'use client';
+import Image from 'next/image';
+import { BookOpen, CircleHelp, Search, Video } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import surface from '@/components/layout/brand-surface.module.css';
+import { MAX_SEARCH_QUERY_LENGTH } from '@/lib/schemas/search';
+import { HOME_CONTENT } from './home-content';
+import styles from './hero-section.module.css';
 
-import Link from 'next/link';
-import { Search } from 'lucide-react';
-import { MotionFadeIn } from '@/components/common/motion-fade-in';
-import { motion } from 'framer-motion';
-import { useWhatsAppInvite } from '@/lib/whatsapp-context';
-import { HERO_IMAGE } from '@/lib/config/hero-image';
-
-
-function HeroBackground() {
-  if (HERO_IMAGE.url) {
-    return (
-      <div className="[grid-area:1/1] w-full aspect-1920/1080 bg-[#eef7fb] overflow-hidden relative">
-        <img
-          src={HERO_IMAGE.url}
-          alt="נער לומד שולחן ערוך ליד שולחן, ומעליו בועת קסם המחברת את הלימוד לסיפור חיים מהיום-יום"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute bottom-0 inset-x-0 h-24 bg-linear-to-b from-transparent to-background pointer-events-none" />
-      </div>
-    );
-  }
-
-  return (
-    <div className="[grid-area:1/1] relative overflow-hidden pointer-events-none">
-      <div className="absolute bottom-0 inset-x-0 h-24 bg-linear-to-b from-transparent to-background pointer-events-none z-10" />
-      <motion.div
-        className="glow-teal"
-        style={{ top: '5%', right: '-5%', width: '500px', height: '500px' }}
-        animate={{ x: [0, 40, 0], y: [0, -30, 0] }}
-        transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <motion.div
-        className="glow-blue"
-        style={{ bottom: '10%', left: '-10%', width: '450px', height: '450px' }}
-        animate={{ x: [0, -30, 0], y: [0, 40, 0] }}
-        transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <motion.div
-        className="absolute rounded-full opacity-20 blur-3xl bg-amber-400"
-        style={{ top: '50%', left: '40%', width: '300px', height: '300px' }}
-        animate={{ x: [0, 20, 0], y: [0, -20, 0], opacity: [0.15, 0.25, 0.15] }}
-        transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
-      />
-    </div>
-  );
-}
-
-function HeroBackgroundMobile() {
-  if (HERO_IMAGE.mobileUrl) {
-    return (
-      <div className="[grid-area:1/1] w-full aspect-1080/1350 bg-[#eef7fb] overflow-hidden relative">
-        <img
-          src={HERO_IMAGE.mobileUrl}
-          alt="נער לומד שולחן ערוך ליד שולחן, ומעליו בועת קסם המחברת את הלימוד לסיפור חיים מהיום-יום"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute bottom-0 inset-x-0 h-24 bg-linear-to-b from-transparent to-background pointer-events-none" />
-      </div>
-    );
-  }
-
-  return (
-    <div className="[grid-area:1/1] relative overflow-hidden pointer-events-none">
-      <div className="absolute bottom-0 inset-x-0 h-24 bg-linear-to-b from-transparent to-background pointer-events-none z-10" />
-      <motion.div
-        className="glow-teal"
-        style={{ top: '5%', right: '-5%', width: '300px', height: '300px' }}
-        animate={{ x: [0, 40, 0], y: [0, -30, 0] }}
-        transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <motion.div
-        className="glow-blue"
-        style={{ bottom: '10%', left: '-10%', width: '280px', height: '280px' }}
-        animate={{ x: [0, -30, 0], y: [0, 40, 0] }}
-        transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-      />
-    </div>
-  );
-}
-
-function WhatsAppIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-    </svg>
-  );
-}
-
-function HeroFloatingCtas({ openWhatsAppModal }: { openWhatsAppModal: () => void }) {
-  return (
-    <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center md:justify-end gap-2 md:gap-3">
-      <Link
-        href="/search"
-        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 md:px-7 md:py-3.5 bg-primary text-primary-foreground rounded-xl font-hebrew text-xs md:text-base font-medium hover:opacity-90 transition-all hover:scale-[1.02] active:scale-[0.98]"
-      >
-        <Search className="w-4 h-4 md:w-5 md:h-5" />
-        התחל לחפש
-      </Link>
-      <a
-        href="#featured"
-        onClick={(e) => {
-          e.preventDefault();
-          document.getElementById('featured')?.scrollIntoView({ behavior: 'smooth' });
-        }}
-        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 md:px-7 md:py-3.5 glass-card text-foreground rounded-xl font-hebrew text-xs md:text-base font-medium hover:bg-white/80 dark:hover:bg-white/10 transition-all"
-      >
-        צפה בדוגמאות
-      </a>
-      <button
-        onClick={openWhatsAppModal}
-        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 md:px-7 md:py-3.5 glass-card text-foreground rounded-xl font-hebrew text-xs md:text-base font-medium hover:bg-white/80 dark:hover:bg-white/10 transition-all"
-      >
-        <WhatsAppIcon className="w-4 h-4 md:w-5 md:h-5" />
-        הצטרפו לוואטסאפ
-      </button>
-    </div>
-  );
-}
+const { hero } = HOME_CONTENT;
+const offerIcons = [BookOpen, Video, Search, CircleHelp];
 
 export function HeroSection() {
-  const { openWhatsAppModal } = useWhatsAppInvite();
-
   return (
-    <section>
-      {/* The illustration carries its own headline/subhead (mobile + desktop); only the CTAs float on top */}
-      <h1 className="sr-only">מחברים את השולחן ערוך לחיי המעשה</h1>
-
-      <div className="md:hidden grid">
-        <HeroBackgroundMobile />
-
-        <div className="[grid-area:1/1] relative flex items-end pb-[6%] px-[6%]">
-          <MotionFadeIn trigger="mount" className="w-full">
-            <HeroFloatingCtas openWhatsAppModal={openWhatsAppModal} />
-          </MotionFadeIn>
+    <section className={styles.hero} aria-labelledby="home-title">
+      <div className={`${surface.container} ${styles.layout}`}>
+        <div className={styles.copy}>
+          <h1 id="home-title" className={styles.title}>
+            <span className={styles.firstLine}>{hero.titleLines[0]}</span>
+            {' '}
+            <span className={styles.secondLine}>{hero.titleLines[1]}</span>
+          </h1>
+          <p className={styles.description}>{hero.description}</p>
+          <form action="/search" method="get" role="search" className={styles.search}>
+            <label htmlFor="home-search-query" className="sr-only">{hero.search.label}</label>
+            <Search aria-hidden="true" />
+            <Input
+              id="home-search-query"
+              className={`${surface.field} ${styles.input}`}
+              type="search"
+              name="q"
+              placeholder={hero.search.placeholder}
+              maxLength={MAX_SEARCH_QUERY_LENGTH}
+              required
+            />
+            <Button type="submit" className={surface.action}>{hero.search.button}</Button>
+          </form>
+          <ul className={styles.offers}>
+            {hero.offers.map(({ lead, text }, index) => {
+              const Icon = offerIcons[index];
+              return <li key={lead}><Icon aria-hidden="true" /><span><b dir={index === 0 ? 'ltr' : undefined}>{lead}</b> {text}</span></li>;
+            })}
+          </ul>
         </div>
-      </div>
-
-      <div className="hidden md:grid">
-        <HeroBackground />
-
-        <div className="[grid-area:1/1] relative flex items-end pb-[8%] px-[4%]">
-          <MotionFadeIn trigger="mount" className="w-full">
-            <HeroFloatingCtas openWhatsAppModal={openWhatsAppModal} />
-          </MotionFadeIn>
+        <div className={styles.art}>
+          <div className={styles.halo} aria-hidden="true" />
+          <Image
+            src="/images/home/hero-boy-book.webp"
+            alt="נער לומד מספר פתוח"
+            width={1000}
+            height={1094}
+            sizes="(max-width: 540px) 90vw, 490px"
+          />
+          <div className={styles.stamp}>
+            <svg viewBox="0 0 140 140" aria-hidden="true">
+              <path id="home-stamp-ring" d="M 70,126 a 56,56 0 1,1 0,-112 a 56,56 0 1,1 0,112" fill="none" />
+              <text textAnchor="middle"><textPath href="#home-stamp-ring" startOffset="50%">{hero.stamp.ring}</textPath></text>
+            </svg>
+            <b><small>{hero.stamp.small}</small>{hero.stamp.label}</b>
+            <span className="sr-only">{hero.stamp.ring}</span>
+          </div>
         </div>
       </div>
     </section>

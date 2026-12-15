@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import type { UiSearchFilters } from '@/lib/types';
+import type { SearchTab } from './search-filter-utils';
 import { useSearch } from './use-search';
 import { SearchHeader } from './search-header';
 import { SearchFiltersPanel } from './search-filters-panel';
@@ -9,8 +11,8 @@ import { AuthRequiredOverlay } from './auth-required-overlay';
 import styles from './search-layout.module.css';
 
 /** מציג את טופס החיפוש או את מסך התוצאות ומעביר את המיקוד למקום המתאים במעבר ביניהם. */
-export function SearchView() {
-  const search = useSearch();
+export function SearchView({ initialFilters, initialTab }: { initialFilters: UiSearchFilters; initialTab: SearchTab }) {
+  const search = useSearch(initialFilters, initialTab);
   const previousView = useRef(search.view);
   const queryRef = useRef<HTMLInputElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);

@@ -6,6 +6,7 @@ for (const theme of ['light', 'dark']) {
     test(`${theme} ${route} remains accessible and fits the viewport`, async ({ page, context }, info) => {
       await login(context);
       await page.addInitScript(value => localStorage.setItem('theme', value), theme);
+      if (route === '/' && info.project.name === 'mobile-chromium') await page.setViewportSize({ width: 360, height: 800 });
       await page.goto(route);
       if (route === '/profile') await page.getByRole('button', { name: 'עריכת פרטים' }).click();
       await expect(page.locator('html')).toHaveClass(new RegExp(theme));

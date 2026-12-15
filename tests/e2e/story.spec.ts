@@ -31,7 +31,7 @@ test('home examples and the weekly answer use ordinary story pages with locked e
   await expect(page.getByRole('button', { name: /הרחבה יש להתחבר כדי לצפות/ })).toBeVisible();
   await expect(page.getByText('זו הרחבה למשתמשים מחוברים בלבד.')).toHaveCount(0);
   await page.goBack();
-  await page.getByRole('link', { name: 'מעבר לתשובה', exact: true }).click();
+  await page.getByRole('region', { name: 'צופים, חושבים ומגלים' }).getByRole('link', { name: 'לתשובה', exact: true }).click();
   await expect(page).toHaveURL('/story/story-4');
   await expect(page.getByRole('heading', { name: 'סיפור בדיקה 4', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /הרחבה יש להתחבר כדי לצפות/ })).toBeVisible();

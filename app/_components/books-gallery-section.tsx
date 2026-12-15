@@ -2,62 +2,77 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import surface from '@/components/layout/brand-surface.module.css';
+import { getBookIcon, getCategoryColor } from '@/lib/config/category-colors';
 import { useAppDataStore } from '@/lib/stores/app-data-store';
-import { SectionHeader } from '@/components/ui/section-header';
-import { MotionFadeIn } from '@/components/common/motion-fade-in';
-import { getBookIcon } from '@/lib/config/category-colors';
+import { HOME_CONTENT } from './home-content';
+import styles from './books-gallery-section.module.css';
+
+const { books: content } = HOME_CONTENT;
+const subjectLabels: Record<string, string> = {
+  'ברכות מהחיים': 'ברכות',
+  'חיים של תפילה': 'תפילה',
+  'פותחים שולחן שבת': 'שבת',
+};
+
+function bookDisplay(name: string) {
+  const numbered = name.match(/^שאלות מהחיים\s+([1-8])\s*[-–—־]\s*(.+)$/);
+  if (!numbered) return { description: name, label: subjectLabels[name] };
+  return {
+    description: numbered[2].replace(/(^|[\s,])(ו?)(?:הלכות|דיני)\s+/g, '$1$2'),
+    label: `${content.numberedBookPrefix} ${numbered[1]}`,
+  };
+}
 
 export function BooksGallerySection() {
-  const books = useAppDataStore((s) => s.books);
-
-  if (!books.length) return null;
-
+  const books = useAppDataStore(state => state.books);
   const sortedBooks = [...books].sort((a, b) => a.orderIndex - b.orderIndex);
 
   return (
-    <section className="py-8 md:py-16 px-4 bg-muted/20">
-      <div className="max-w-5xl mx-auto">
-        <MotionFadeIn>
-          <SectionHeader title="חפשו לפי ספר" subtitle="בחרו ספר כדי לדפדף בסיפורים שלו" size="sm" />
-        </MotionFadeIn>
-
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 max-w-3xl mx-auto">
-          {sortedBooks.map((book, index) => {
-            const Icon = getBookIcon(book.name);
-            return (
-              <MotionFadeIn key={book.id} delay={index * 0.06} trigger="view">
-                <Link
-                  href={`/search?bookId=${book.id}`}
-                  className="group block rounded-xl border border-border bg-card overflow-hidden shadow-sm transition-all duration-300 hover:scale-[1.03] hover:shadow-lg"
-                  dir="rtl"
-                >
-                  <div className="relative h-32 sm:h-36 w-full bg-muted">
-                    <div className="absolute inset-2.5">
-                      {book.coverUrl ? (
-                        <Image
-                          src={book.coverUrl}
-                          alt={book.name}
-                          fill
-                          sizes="(max-width: 640px) 33vw, (max-width: 768px) 25vw, 15vw"
-                          className="object-cover"
-                        />
-                      ) : (
-                        <Icon className="w-8 h-8 m-auto absolute inset-0 text-muted-foreground" />
-                      )}
-                    </div>
-                  </div>
-                  <div className="px-2 py-1.5">
-                    <p title={book.name} className="font-hebrew font-bold leading-snug mb-0.5 text-[11px] line-clamp-3 h-[42px]">{book.name}</p>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-hebrew text-muted-foreground group-hover:text-foreground">
-                      חיפוש בספר
-                      <ArrowLeft className="w-3 h-3" />
-                    </span>
-                  </div>
-                </Link>
-              </MotionFadeIn>
-            );
-          })}
+    <section aria-labelledby="home-books-title" className={surface.section}>
+      <div className={surface.container}>
+        <div className={surface.sectionHeading}>
+          <div>
+            <span className={surface.eyebrow}>{content.eyebrow}</span>
+            <h2 id="home-books-title">{content.title}</h2>
+            <p>{content.description}</p>
+          </div>
+        </div>
+        {sortedBooks.length > 0 && (
+          <>
+            <ul className={styles.shelf}>
+              {sortedBooks.map((book, index) => {
+                const { description, label } = bookDisplay(book.name);
+                const Icon = getBookIcon(book.name);
+                return (
+                  <li key={book.id}>
+                    <Link
+                      href={{ pathname: '/search', query: { bookId: book.id } }}
+                      aria-label={book.name}
+                      className={`${styles.book} ${getCategoryColor(index).bg}`}
+                    >
+                      {book.coverUrl
+                        ? <Image src={book.coverUrl} alt="" width={72} height={108} className={styles.cover} />
+                        : <span className={styles.fallback}><Icon aria-hidden="true" /></span>}
+                      <span className={styles.description}>{description}</span>
+                      {label && <span className={styles.label}>{label}</span>}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className={styles.plank} aria-hidden="true" />
+          </>
+        )}
+        <div className={styles.sourceSearch}>
+          <div>
+            <h3>{content.sourceTitle}</h3>
+            <p>{content.sourceDescription}</p>
+          </div>
+          <Button asChild className={`${surface.action} ${surface.outlineAction}`}>
+            <Link href={content.sourceCta.href}>{content.sourceCta.label}</Link>
+          </Button>
         </div>
       </div>
     </section>

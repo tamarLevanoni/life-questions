@@ -5,15 +5,15 @@
 .page { position: relative; min-width: 0; padding: 56px clamp(24px, 3.2vw, 52px) clamp(30px, 3vw, 44px); }
 .meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 12px; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid var(--home-line); color: var(--home-muted); font-size: 14px; }
 .title { margin-bottom: 12px; font-size: clamp(30px, 2.8vw, 40px); }
-.story { font-size: 19px; line-height: 1.8; overflow-wrap: anywhere; }
+.story { font-size: 19px; line-height: 1.8; overflow-wrap: anywhere; white-space: pre-line; }
 .question { margin-block: 18px 22px; font-size: 20px; font-weight: 600; overflow-wrap: anywhere; }
 .player { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--home-line); border-radius: 12px; background: var(--home-sky); }
 .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.player:focus-within { outline: 3px solid var(--home-focus); outline-offset: 4px; }
 .poster { position: absolute; inset: 0; width: 100%; height: 100%; display: grid; place-items: center; border: 0; background: var(--home-navy); color: var(--home-inverse); cursor: pointer; }
 .poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .6; }
 .play { position: relative; display: inline-flex; align-items: center; gap: 12px; padding: 6px 6px 6px 20px; border-radius: 999px; background: var(--home-navy); color: var(--home-inverse); font-size: 17px; font-weight: 600; }
 .play svg { width: 50px; height: 50px; padding: 15px; border-radius: 50%; background: var(--home-orange); color: var(--home-on-orange); }
-.videoNote { margin-top: 8px; color: var(--home-muted); font-size: 15px; }
 .empty { padding-block: 32px; color: var(--home-muted); }
 @media (max-width: 1020px) {
   .spread { grid-template-columns: minmax(0, 1fr); }

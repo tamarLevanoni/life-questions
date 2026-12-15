@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useCallback, useEffect, useRef } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useState, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import { useStoriesStore } from '@/lib/stores/stories-store';
 import { useAppDataStore } from '@/lib/stores/app-data-store';
 import { useUserStore } from '@/lib/stores/user-store';
@@ -12,9 +12,8 @@ import { hasSearchCriteria, searchStartSchema } from '@/lib/schemas/search';
 import { buildSearchParams, removeSearchFilter, type SearchFilter, type SearchTab } from './search-filter-utils';
 
 /** מחבר בין הטופס, החיפוש השמור בחנות המצב והניווט בין מסך החיפוש לתוצאות. */
-export function useSearch() {
+export function useSearch(initialFilters: UiSearchFilters, initialTab: SearchTab) {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const authStatus = useUserStore((s) => s.authStatus);
   const { openLoginModal } = useAuth();
   const { showToast } = useToast();
@@ -38,20 +37,24 @@ export function useSearch() {
   const topics = useAppDataStore((s) => s.topics);
   const books = useAppDataStore((s) => s.books);
 
-  // מאתחל את הטופס מהשאילתה או מהספר שהועברו בקישור.
-  const [initialFilters] = useState<UiSearchFilters>(() => {
-    const q = searchParams.get('q') ?? undefined;
-    const bookId = searchParams.get('bookId');
-    return { q, bookIds: bookId ? [bookId] : undefined };
-  });
   const [initialSearch] = useState(() => searchStartSchema.safeParse(buildSearchParams(initialFilters)));
   // אפשר לערוך את הטיוטה בזמן שהתוצאות עדיין שייכות לחיפוש האחרון.
   const [draftFilters, setDraftFilters] = useState(initialFilters);
   const [view, setView] = useState<'setup' | 'results'>(initialSearch.success ? 'results' : 'setup');
-  const [activeTab, setActiveTab] = useState<SearchTab>('book-topic');
+  const [activeTab, setActiveTab] = useState(initialTab);
   const initialSearchStarted = useRef(false);
   // Result tags and a manual restart use the submitted filters.
   const [submittedFilters, setSubmittedFilters] = useState(initialFilters);
+  const opensSourcesOnly = initialTab === 'sources' && !initialSearch.success;
+
+  // Next.js can keep the search view mounted while the reader is on another page.
+  useLayoutEffect(() => {
+    if (!opensSourcesOnly) return;
+    return () => {
+      setActiveTab('sources');
+      setView('setup');
+    };
+  }, [opensSourcesOnly]);
 
   /** בודק התחברות ותקינות, שומר את הבחירות שהוגשו ופותח חיפוש חדש. */
   const submit = useCallback((next: UiSearchFilters) => {
