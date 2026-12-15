@@ -1,145 +1,128 @@
 'use client';
 
-import Link from 'next/link';
-import { useRouter, usePathname } from 'next/navigation';
-import { Suspense, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { User, Search, Menu, X, Mail, Home, Info } from 'lucide-react';
-import { HeaderAuthDesktopSkeleton } from './header-auth-desktop';
-import { HeaderAuthMobileSkeleton } from './header-auth-mobile';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useId, useRef, useState } from 'react';
+import { Menu, ShoppingBag, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { SHOP_URL } from '@/lib/config/shop';
+import { BrandLink } from './brand-link';
+import { HeaderAuthMobile } from './header-auth-mobile';
+import styles from './brand-shell.module.css';
+import surface from './brand-surface.module.css';
 
+// The session can resolve before this header hydrates. Keep the auth control out of server HTML.
 const HeaderAuthDesktop = dynamic(
-  () => import('./header-auth-desktop').then((m) => m.HeaderAuthDesktop),
-  { ssr: false, loading: () => <HeaderAuthDesktopSkeleton /> }
-);
-
-const HeaderAuthMobile = dynamic(
-  () => import('./header-auth-mobile').then((m) => ({ default: m.HeaderAuthMobile })),
-  { ssr: false, loading: () => <HeaderAuthMobileSkeleton /> }
+  () => import('./header-auth-desktop').then((module) => module.HeaderAuthDesktop),
+  { ssr: false, loading: () => <span className={styles.authSkeleton} aria-hidden="true" /> },
 );
 
 const navLinks = [
-  { href: '/', label: 'דף הבית', icon: Home },
-  { href: '/about', label: 'אודות', icon: Info },
-  { href: '/search', label: 'חיפוש', icon: Search },
-  { href: '/profile', label: 'אזור אישי', icon: User },
-  { href: '/contact', label: 'צור קשר', icon: Mail },
+  { href: '/search', label: 'חיפוש סיפורים' },
+  { href: '/about', label: 'אודות' },
+  { href: '/contact', label: 'צור קשר' },
 ];
 
-export function AppHeader() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+function NavigationLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
+  return navLinks.map(({ href, label }) => (
+    <Link
+      key={href}
+      href={href}
+      aria-current={pathname === href ? 'page' : undefined}
+      onNavigate={onNavigate}
+    >
+      {label}
+    </Link>
+  ));
+}
 
-  const handleLogoClick = () => {
-    if (pathname === '/') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      router.push('/');
-    }
-    setMobileMenuOpen(false);
-  };
+function ShopLink({ onClick }: { onClick?: () => void }) {
+  return (
+    <Button asChild className={styles.shopButton}>
+      <a href={SHOP_URL} target="_blank" rel="noopener noreferrer" onClick={onClick}>
+        <ShoppingBag aria-hidden="true" />
+        לחנות הספרים
+      </a>
+    </Button>
+  );
+}
 
-  const handleLinkClick = () => setMobileMenuOpen(false);
+function MobileNavigation({ pathname }: { pathname: string }) {
+  const [open, setOpen] = useState(false);
+  const menuId = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+
+  function closeAndRestoreFocus() {
+    trigger.current?.focus({ preventScroll: true });
+    setOpen(false);
+  }
 
   return (
-    <header className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-4xl">
-      <nav
-        className="rounded-2xl px-4 md:px-6 h-14 flex items-center justify-between"
-        style={{
-          background: 'var(--nav-bg, rgba(255, 255, 255, 0.7))',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-          border: '1px solid var(--nav-border, rgba(255, 255, 255, 0.3))',
-          boxShadow: 'var(--nav-shadow, 0 8px 32px rgba(0, 0, 0, 0.08))',
-        }}
-        dir="rtl"
+    <div
+      className={styles.mobile}
+      onKeyDown={(event) => {
+        if (open && event.key === 'Escape') {
+          event.preventDefault();
+          closeAndRestoreFocus();
+        }
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
+      <Button
+        ref={trigger}
+        type="button"
+        variant="ghost"
+        size="icon"
+        className={styles.menuButton}
+        aria-label="תפריט"
+        aria-expanded={open}
+        aria-controls={menuId}
+        onClick={() => setOpen(!open)}
       >
-        <button onClick={handleLogoClick} className="flex items-center gap-2 shrink-0 cursor-pointer">
-          <span className="text-lg md:text-xl font-bold font-hebrew bg-linear-to-l from-brand-teal via-[#06B6D4] to-brand-blue bg-clip-text text-transparent">
-            שאלות מהחיים
-          </span>
-        </button>
+        {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+      </Button>
 
-        <div className="hidden md:flex items-center gap-6">
-          {navLinks.map((link) => {
-            const Icon = link.icon;
-            const isActive = pathname === link.href;
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`flex items-center gap-2 text-sm font-medium transition-colors duration-200 font-hebrew ${
-                  isActive ? 'text-primary' : 'text-foreground/70 hover:text-foreground'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                {link.label}
-              </Link>
-            );
-          })}
-        </div>
-
-        <div className="flex items-center gap-2 md:gap-3 shrink-0">
-          <div className="hidden md:block">
-            <Suspense fallback={<HeaderAuthDesktopSkeleton />}>
-              <HeaderAuthDesktop />
-            </Suspense>
+      <div id={menuId} hidden={!open} className={styles.mobileMenu}>
+        {open && (
+          <div className={surface.container}>
+            <nav aria-label="ניווט ראשי" className={styles.mobileNav}>
+              <NavigationLinks pathname={pathname} onNavigate={closeAndRestoreFocus} />
+            </nav>
+            <div className={styles.mobileActions}>
+              <ShopLink onClick={closeAndRestoreFocus} />
+              <HeaderAuthMobile onClose={closeAndRestoreFocus} />
+            </div>
           </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
-            aria-label="תפריט"
-          >
-            {mobileMenuOpen ? (
-              <X className="w-5 h-5 text-foreground/70" />
-            ) : (
-              <Menu className="w-5 h-5 text-foreground/70" />
-            )}
-          </button>
+export function AppHeader() {
+  const pathname = usePathname();
+
+  return (
+    <header className={`${surface.surface} ${styles.header}`}>
+      <div className={`${surface.container} ${styles.headerRow}`}>
+        <BrandLink onNavigate={() => {
+          if (pathname === '/') {
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: 0, behavior: reduceMotion ? 'instant' : 'smooth' });
+          }
+        }} />
+        <nav aria-label="ניווט ראשי" className={styles.nav}>
+          <NavigationLinks pathname={pathname} />
+        </nav>
+        <div className={styles.actions}>
+          <ShopLink />
+          <HeaderAuthDesktop />
         </div>
-      </nav>
-
-      {mobileMenuOpen && (
-        <div
-          className="md:hidden mt-2 rounded-2xl p-4 space-y-1"
-          style={{
-            background: 'var(--nav-bg, rgba(255, 255, 255, 0.95))',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
-            border: '1px solid var(--nav-border, rgba(255, 255, 255, 0.3))',
-            boxShadow: 'var(--nav-shadow, 0 8px 32px rgba(0, 0, 0, 0.12))',
-          }}
-          dir="rtl"
-        >
-          {navLinks.map((link) => {
-            const Icon = link.icon;
-            const isActive = pathname === link.href;
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={handleLinkClick}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors font-medium font-hebrew ${
-                  isActive
-                    ? 'text-primary bg-primary/10'
-                    : 'text-foreground/80 hover:text-foreground hover:bg-black/5 dark:hover:bg-white/10'
-                }`}
-              >
-                <Icon className="w-5 h-5" />
-                {link.label}
-              </Link>
-            );
-          })}
-
-          <div className="pt-3 mt-3 border-t border-black/5 dark:border-white/10">
-            <Suspense fallback={<HeaderAuthMobileSkeleton />}>
-              <HeaderAuthMobile onClose={handleLinkClick} />
-            </Suspense>
-          </div>
-        </div>
-      )}
+        <MobileNavigation key={pathname} pathname={pathname} />
+      </div>
     </header>
   );
 }

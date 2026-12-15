@@ -3,8 +3,10 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signOut, useSession } from 'next-auth/react';
+import { LogOut, User } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,68 +14,55 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { User, LogOut } from 'lucide-react';
-
-export function HeaderAuthDesktopSkeleton() {
-  return <div className="w-9 h-9 rounded-full bg-muted animate-pulse" />;
-}
+import styles from './brand-shell.module.css';
 
 export function HeaderAuthDesktop() {
   const { data: session, status } = useSession();
   const { openLoginModal } = useAuth();
   const router = useRouter();
 
-  if (status === 'loading') return <HeaderAuthDesktopSkeleton />;
+  if (status === 'loading') return <span className={styles.authSkeleton} aria-hidden="true" />;
 
-  const u = session?.user;
-  const isAuthenticated = status === 'authenticated' && u?.isRegistrationComplete;
-
-  if (!isAuthenticated) {
+  const user = session?.user;
+  if (status !== 'authenticated' || !user?.isRegistrationComplete) {
     return (
-      <button
-        onClick={openLoginModal}
-        className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-medium font-hebrew hover:opacity-90 transition-opacity"
-      >
+      <Button type="button" onClick={openLoginModal} className={styles.loginButton}>
         התחברות
-      </button>
+      </Button>
     );
   }
 
-  const displayName = [u?.firstName, u?.lastName].filter(Boolean).join(' ');
+  const displayName = [user.firstName, user.lastName].filter(Boolean).join(' ');
 
   return (
-    <DropdownMenu>
+    <DropdownMenu dir="rtl">
       <DropdownMenuTrigger asChild>
-        <button className="relative rounded-full ring-2 ring-transparent hover:ring-brand-teal/50 transition-all duration-200">
-          <Avatar className="w-9 h-9 border-2 border-brand-teal/30">
-            <AvatarImage src={u?.image || undefined} alt={displayName || 'User'} />
-            <AvatarFallback className="bg-linear-to-br from-brand-teal to-[#0D9488] text-white text-sm font-medium">
-              {displayName?.[0]?.toUpperCase() || 'U'}
-            </AvatarFallback>
+        <Button type="button" variant="ghost" size="icon" className={styles.menuButton} aria-label="תפריט משתמש">
+          <Avatar className="size-9">
+            <AvatarImage src={user.image || undefined} alt="" />
+            <AvatarFallback className="bg-white text-slate-900">{displayName[0]?.toUpperCase() || 'U'}</AvatarFallback>
           </Avatar>
-        </button>
+        </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="start"
-        className="w-56 glass-panel border-black/10 dark:border-white/10"
-      >
+      <DropdownMenuContent align="end" className="w-56">
         <div className="px-3 py-2">
-          <p className="text-sm font-medium text-foreground font-hebrew">{displayName}</p>
-          <p className="text-xs text-muted-foreground truncate">{u?.email}</p>
+          <p className="wrap-anywhere text-sm font-medium">{displayName}</p>
+          <p className="wrap-anywhere text-start text-xs text-muted-foreground" dir="ltr">{user.email}</p>
         </div>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild className="cursor-pointer font-hebrew">
+        <DropdownMenuItem asChild className="min-h-11 cursor-pointer focus:bg-muted focus:text-foreground">
           <Link href="/profile">
-            <User className="w-4 h-4 ml-2" />
+            <User aria-hidden="true" />
             אזור אישי
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          onClick={() => signOut({ redirect: false }).then(() => router.push('/'))}
-          className="text-red-500 hover:text-red-600 cursor-pointer font-hebrew"
+          onSelect={() => signOut({ redirect: false }).then(() => router.push('/'))}
+          variant="destructive"
+          className="min-h-11 cursor-pointer"
         >
-          <LogOut className="w-4 h-4 ml-2" />
+          <LogOut aria-hidden="true" />
           התנתקות
         </DropdownMenuItem>
       </DropdownMenuContent>

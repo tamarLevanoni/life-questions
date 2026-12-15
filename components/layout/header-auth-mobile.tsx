@@ -1,65 +1,69 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signOut, useSession } from 'next-auth/react';
+import { LogOut, User } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { LogOut } from 'lucide-react';
-
-export function HeaderAuthMobileSkeleton() {
-  return <div className="w-full h-12 rounded-xl bg-muted animate-pulse" />;
-}
+import { Button } from '@/components/ui/button';
+import styles from './brand-shell.module.css';
 
 export function HeaderAuthMobile({ onClose }: { onClose: () => void }) {
   const { data: session, status } = useSession();
   const { openLoginModal } = useAuth();
   const router = useRouter();
 
-  if (status === 'loading') return <HeaderAuthMobileSkeleton />;
+  if (status === 'loading') return <span className={styles.authSkeleton} aria-hidden="true" />;
 
-  const u = session?.user;
-  const isAuthenticated = status === 'authenticated' && u?.isRegistrationComplete;
-
-  if (!isAuthenticated) {
+  const user = session?.user;
+  if (status !== 'authenticated' || !user?.isRegistrationComplete) {
     return (
-      <button
+      <Button
+        type="button"
         onClick={() => {
-          openLoginModal();
           onClose();
+          openLoginModal();
         }}
-        className="w-full px-4 py-3 rounded-xl bg-primary text-primary-foreground font-medium hover:opacity-90 transition-opacity font-hebrew"
+        className={styles.loginButton}
       >
         התחברות
-      </button>
+      </Button>
     );
   }
 
-  const displayName = [u?.firstName, u?.lastName].filter(Boolean).join(' ');
+  const displayName = [user.firstName, user.lastName].filter(Boolean).join(' ');
 
   return (
-    <div className="space-y-1">
-      <div className="flex items-center gap-3 px-4 py-2">
-        <Avatar className="w-8 h-8 border-2 border-brand-teal/30">
-          <AvatarImage src={u?.image || undefined} alt={displayName || 'User'} />
-          <AvatarFallback className="bg-linear-to-br from-brand-teal to-[#0D9488] text-white text-sm font-medium">
-            {displayName?.[0]?.toUpperCase() || 'U'}
-          </AvatarFallback>
+    <div>
+      <div className="flex items-center gap-3 px-3 py-2">
+        <Avatar className="size-8">
+          <AvatarImage src={user.image || undefined} alt="" />
+          <AvatarFallback className="bg-white text-slate-900">{displayName[0]?.toUpperCase() || 'U'}</AvatarFallback>
         </Avatar>
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-foreground truncate font-hebrew">{displayName}</p>
-          <p className="text-xs text-muted-foreground truncate">{u?.email}</p>
+        <div className="min-w-0 wrap-anywhere">
+          <p className="text-sm font-medium">{displayName}</p>
+          <p className="text-start text-xs" dir="ltr">{user.email}</p>
         </div>
       </div>
-      <button
-        onClick={() => {
-          onClose();
-          signOut({ redirect: false }).then(() => router.push('/'));
-        }}
-        className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-500 hover:bg-red-500/10 transition-colors font-hebrew"
-      >
-        <LogOut className="w-5 h-5" />
-        התנתקות
-      </button>
+      <div className={styles.mobileNav}>
+        <Link href="/profile" onNavigate={onClose}>
+          <User className="size-4" aria-hidden="true" />
+          אזור אישי
+        </Link>
+        <Button
+          type="button"
+          variant="ghost"
+          className={styles.signOutButton}
+          onClick={() => {
+            onClose();
+            signOut({ redirect: false }).then(() => router.push('/'));
+          }}
+        >
+          <LogOut aria-hidden="true" />
+          התנתקות
+        </Button>
+      </div>
     </div>
   );
 }

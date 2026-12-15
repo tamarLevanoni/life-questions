@@ -53,9 +53,9 @@ export function SearchCombobox({ open, onOpenChange, fieldLabel, label, activeVa
   const restoreScrollAfterClose = () => {
     if (interactedOutside.current) return;
     // Keep Radix's focus return. On compact pages it can scroll controls behind
-    // the fixed header; restore the page position after that focus has occurred.
+    // the sticky header; restore the page position after that focus has occurred.
     const main = trigger.current?.closest('main');
-    const fitsViewport = main && main.getBoundingClientRect().height <= window.innerHeight;
+    const fitsViewport = main && main.offsetTop + main.offsetHeight <= window.innerHeight;
     const top = fitsViewport ? 0 : scrollPosition.current;
     requestAnimationFrame(() => window.scrollTo({ top, behavior: 'instant' }));
   };

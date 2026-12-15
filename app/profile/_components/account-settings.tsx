@@ -8,6 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { deleteCurrentAccount, updateMarketingPreferences } from '@/lib/server/actions';
+import { CONTACT_EMAIL } from '@/lib/config/contact';
 import { useUserStore } from '@/lib/stores/user-store';
 import type { UserData } from '@/lib/schemas';
 
@@ -94,7 +95,7 @@ export function AccountSettings({ user }: { user: UserData }) {
         <DialogTitle className="ps-8">מחיקת החשבון</DialogTitle>
         <DialogDescription className="text-xs leading-relaxed">
           הפרופיל יימחק מהמערכת הפעילה, הגישה לחשבון תסתיים והדיוור השיווקי במייל וב־SMS יופסק.
-          פניות קודמות, התכתבויות והשתתפויות בפעילויות ובהגרלות לא יימחקו אוטומטית. לפניות בנוגע למידע זה: <a className="underline" href="mailto:shnerb.books@gmail.com">shnerb.books@gmail.com</a>.
+          פניות קודמות, התכתבויות והשתתפויות בפעילויות ובהגרלות לא יימחקו אוטומטית. לפניות בנוגע למידע זה: <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
           מחיקה מעותקי גיבוי עשויה להתבצע במועדים נפרדים.
         </DialogDescription>
         <div className="flex items-center gap-3">

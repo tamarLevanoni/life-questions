@@ -14,7 +14,7 @@ export function StoryExamplesList() {
   if (!stories.length) return null;
 
   return (
-    <section id="featured"  className="py-8 md:py-16 px-4 scroll-mt-28">
+    <section id="featured" className="scroll-mt-[calc(var(--site-header-height)+1rem)] px-4 py-8 md:py-16">
       <div className="max-w-3xl mx-auto">
         <MotionFadeIn>
           <SectionHeader

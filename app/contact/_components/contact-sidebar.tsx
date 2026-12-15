@@ -1,5 +1,6 @@
 import { GlassCard } from '@/components/ui/glass-card';
 import { Mail, Phone, type LucideIcon } from 'lucide-react';
+import { CONTACT_EMAIL, CONTACT_PHONE } from '@/lib/config/contact';
 
 // ─── helpers ───────────────────────────────────────────────────────────────
 
@@ -15,8 +16,8 @@ function CardSectionHeader({ icon: Icon, children }: { icon: LucideIcon; childre
 // ─── data ──────────────────────────────────────────────────────────────────
 
 export const CONTACT_INFO = [
-  { icon: Mail,  label: 'אימייל',    value: 'shnerb.books@gmail.com' },
-  { icon: Phone, label: 'טלפון',     value: '055-2650099' },
+  { icon: Mail,  label: 'אימייל',    value: CONTACT_EMAIL },
+  { icon: Phone, label: 'טלפון',     value: CONTACT_PHONE },
 ];
 
 // ─── components ────────────────────────────────────────────────────────────

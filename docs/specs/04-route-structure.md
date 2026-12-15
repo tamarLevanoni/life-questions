@@ -16,7 +16,7 @@ Keep pages, route-local components and hooks at most 200 lines when adding/chang
 
 ## Primitives
 
-- `PageShell`: header/main, width and page spacing. `className` applies to the width container normally and to `main` in full-width mode. Search uses natural main height so a short setup does not leave a viewport-sized gap before the footer.
+- `PageShell`: shared sticky header in normal flow, main content, width and page spacing. `className` applies to the width container normally and to `main` in full-width mode. Search uses natural main height so a short setup does not leave a viewport-sized gap before the footer. The header, search height calculations and home anchor offset use `--site-header-height`.
 - `GlassCard`, `SectionHeader`, `FormField`: existing presentation building blocks; visual treatment may evolve.
 - `MotionFadeIn`: shared fade/reveal behavior; extend it when needed rather than copying motion blocks.
 - `EmptyState`, `SkeletonLines`, `SkeletonCardList`: recovery and loading feedback.

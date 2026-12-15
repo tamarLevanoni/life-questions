@@ -65,9 +65,7 @@
   --background: hsl(0 0% 98%);
   --foreground: hsl(0 0% 9%);
 
-  --nav-bg: rgba(255, 255, 255, 0.7);
-  --nav-border: rgba(255, 255, 255, 0.3);
-  --nav-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  --site-header-height: 4.125rem;
 
   --card: hsl(0 0% 100%);
   --card-foreground: hsl(0 0% 9%);
@@ -113,10 +111,6 @@
 .dark {
   --background: hsl(240 6% 10%);
   --foreground: hsl(0 0% 98%);
-
-  --nav-bg: rgba(28, 28, 30, 0.8);
-  --nav-border: rgba(255, 255, 255, 0.1);
-  --nav-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 
   --card: hsl(240 6% 12%);
   --card-foreground: hsl(0 0% 98%);
@@ -165,12 +159,10 @@
   body {
     @apply bg-background text-foreground;
   }
-  /* Dark mode navbar inline-style override */
-  .dark nav[style] {
-    background: rgba(28, 28, 30, 0.8) !important;
-    border-color: rgba(255, 255, 255, 0.1) !important;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3) !important;
-  }
+}
+
+@media (max-width: 720px) {
+  :root { --site-header-height: 3.75rem; }
 }
 
 /* ========================================
@@ -621,7 +613,7 @@ html {
 }
 
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100vw;
 }
 

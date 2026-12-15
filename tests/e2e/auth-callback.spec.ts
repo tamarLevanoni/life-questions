@@ -58,5 +58,5 @@ test('callback notification does not authenticate a guest without a session', as
 test('callback opened without an opener returns to the home page', async ({ page }) => {
   await page.goto('/auth/callback');
   await expect(page).toHaveURL('/');
-  await expect(page.getByRole('button', { name: 'שאלות מהחיים', exact: true })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('link', { name: 'שאלות מהחיים', exact: true })).toBeVisible();
 });
