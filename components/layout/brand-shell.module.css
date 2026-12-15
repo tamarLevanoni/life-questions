@@ -1,0 +1,38 @@
+/* The existing Header/Footer will opt into these styles in stage 3. */
+.header { background: var(--home-navy); color: var(--home-inverse); border-bottom: 1px solid rgb(255 255 255 / 12%); }
+.headerRow { display: flex; align-items: center; justify-content: space-between; min-height: 66px; gap: 20px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--home-inverse); text-decoration: none; }
+.logo { width: 38px; height: 38px; flex: none; background: currentColor; mask: url('/images/brand/logo-mark.webp') center / contain no-repeat; }
+.brand b { font-weight: 400; font-family: var(--font-noa-shalev-face, var(--font-hebrew)), sans-serif; font-size: 23px; line-height: 1.15; }
+.nav { display: flex; align-items: center; gap: 26px; font-size: 17px; }
+.nav a { color: var(--home-inverse-muted); text-decoration: none; }
+.nav a:hover, .nav a[aria-current='page'] { color: var(--home-inverse); text-decoration: underline; text-underline-offset: 6px; }
+.actions { display: flex; align-items: center; gap: 10px; }
+.free { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--home-inverse); color: var(--home-navy); font-size: 15px; font-weight: 600; }
+.menuButton { display: none; }
+.mobileMenu { padding-block: 16px; background: var(--home-navy); color: var(--home-inverse); }
+.mobileMenu a { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; color: inherit; text-decoration: none; }
+.footer { background: var(--home-navy-deep); color: var(--home-inverse-muted); padding-block: 48px 26px; font-size: 16px; }
+.columns { display: grid; grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr)); gap: 28px; }
+.columns > * { min-width: 0; }
+.columns h2 { color: var(--home-inverse); font-size: 19px; margin-bottom: 10px; }
+.columns a { display: block; width: fit-content; padding-block: 7px; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.columns a:hover { color: var(--home-inverse); text-decoration: underline; }
+.about { margin-top: 12px; max-width: 32ch; }
+.legal { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; margin-top: 30px; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / 20%); font-size: 14px; }
+.legalLinks { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.legal a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 1020px) {
+  .nav { display: none; }
+  .menuButton { display: inline-flex; }
+  .headerRow { gap: 12px; }
+  .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .headerRow { min-height: 60px; flex-wrap: wrap; padding-block: 8px; }
+  .brand b { font-size: 21px; }
+  .free { font-size: 13px; padding: 4px 10px; }
+  .actions { flex-wrap: wrap; }
+  .columns { grid-template-columns: minmax(0, 1fr); }
+}

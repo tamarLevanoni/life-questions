@@ -25,6 +25,10 @@ The site currently combines teal/blue/orange brand accents, light/dark themes, t
 
 `GlassCard`, `SectionHeader`, `PageShell` and `MotionFadeIn` are existing reuse points, not a mandate that every future card must look like glass or every heading have one size. Change the primitive when its shared design changes; avoid fighting it with repeated overrides.
 
+## Prepared home and shell styles
+
+Stage 2 of the [home integration plan](../planning/homepage-integration.md) prepares local CSS Modules alongside the home sections and the shared [brand-surface](../../components/layout/brand-surface.module.css) and [brand-shell](../../components/layout/brand-shell.module.css) modules. The scope supplies light and dark roles for paper, sand and inverse surfaces. It uses the existing Heebo and Secular One fonts.
+
 ## Search presentation
 
 The search route uses the Stitch references for search controls and result cards while retaining the site's header, footer, background and fonts. Setup and results are separate views. The selected-filter summary is displayed only in results. Setup has two RTL Radix tabs: book/topic and sources; inactive groups are hidden and selections are retained. Cards use opaque theme surfaces, subtle borders/shadows and existing UI primitives. The free-text query is the visual priority: a primary-tinted container, primary border/ring and solid primary submit button contrast with quiet neutral filter cards and a softly tinted active tab. Filter tabs, headings and rows have no decorative icons; add/remove/clear actions use text. Checkbox indicators remain functional controls. The results loading variant of `SkeletonCardList` mirrors search cards without a profile avatar and respects reduced motion.

@@ -1,0 +1,16 @@
+.layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 5vw, 72px); }
+.quote { position: relative; padding-top: 34px; font-weight: 400; font-family: var(--font-noa-shalev-face, var(--font-hebrew)), sans-serif; font-size: clamp(23px, 2.1vw, 29px); line-height: 1.45; }
+.quote::before { content: '”'; position: absolute; top: -28px; inset-inline-start: -4px; color: var(--home-orange); font-size: 110px; line-height: 1; }
+.signature { margin-top: 14px; color: var(--home-muted); }
+.signature b { margin-inline-end: 6px; color: var(--home-text); font-weight: 400; font-family: var(--font-noa-shalev-face, var(--font-hebrew)), sans-serif; font-size: 20px; }
+.note { margin-top: 12px; color: var(--home-muted); font-size: 17px; }
+.approbations { margin-top: 14px; color: var(--home-muted); font-size: 16px; }
+.approbations b { color: var(--home-text); }
+.faq h2 { margin-bottom: 6px; font-size: 28px; }
+.faq details { border-bottom: 1px solid var(--home-line); }
+.faq summary { display: flex; justify-content: space-between; gap: 16px; min-height: 48px; padding-block: 14px; list-style: none; cursor: pointer; font-size: 19px; font-weight: 600; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: '+'; flex: none; color: var(--home-accent-text); font-size: 26px; line-height: 1; }
+.faq details[open] summary::after { content: '−'; }
+.faq p { padding-bottom: 14px; color: var(--home-muted); font-size: 17px; }
+@media (max-width: 1020px) { .layout { grid-template-columns: minmax(0, 1fr); } }
