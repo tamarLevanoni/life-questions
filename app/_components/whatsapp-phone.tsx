@@ -34,7 +34,7 @@ export function WhatsAppPhone() {
                           src={story.imageUrl}
                           alt=""
                           fill
-                          sizes="46px"
+                          sizes="26px"
                           unoptimized={!story.imageUrl.startsWith('https://res.cloudinary.com/')}
                         />
                       </span>

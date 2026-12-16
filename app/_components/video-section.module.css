@@ -1,4 +1,4 @@
-.section { background: var(--home-sky); }
+:global(.dark) .section { background: var(--home-sky); }
 .spread { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--home-paper); border: 1px solid var(--home-line); border-radius: 8px 8px 14px 14px; box-shadow: 0 3px 0 var(--home-line), 0 7px 0 var(--home-paper), var(--home-shadow); }
 .spread::after { content: ''; position: absolute; inset-block: 0; left: 50%; width: 70px; transform: translateX(-50%); background: linear-gradient(90deg, transparent, rgb(90 70 40 / 10%) 45%, rgb(90 70 40 / 18%) 50%, rgb(90 70 40 / 10%) 55%, transparent); pointer-events: none; }
 .ribbon { position: absolute; top: -8px; right: 9%; width: 28px; height: 50px; z-index: 2; background: var(--home-orange); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); }

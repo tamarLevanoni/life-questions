@@ -9,11 +9,12 @@
 .parents { --audience-color: #3a7d6b; }
 .students { --audience-color: #8b4a2f; }
 .learners { --audience-color: #5e3f8f; }
+html:not(:global(.dark)) .tile { background: color-mix(in srgb, var(--audience-color, #3d6ca6) 17%, var(--home-mint-start)); color: var(--home-text); }
 .tile svg { width: 44px; height: 44px; flex: none; }
 .tile span { font-weight: 400; font-family: var(--font-noa-shalev-face, var(--font-hebrew)), sans-serif; font-size: 18px; line-height: 1.2; }
 .tile:hover { transform: translateY(-4px) rotate(-1.5deg); }
 .tile[aria-selected='true'] { transform: translateY(-6px); box-shadow: inset 0 -6px 0 rgb(0 0 0 / 14%), 0 0 0 4px var(--home-surface), 0 0 0 7px var(--audience-color); }
-.tag { position: absolute; top: -10px; inset-inline-end: -8px; padding: 3px 9px; border-radius: 999px; background: var(--home-navy); color: var(--home-inverse); font-size: 12px; font-weight: 600; transform: rotate(-6deg); }
+.tag { position: absolute; top: -10px; inset-inline-end: -8px; padding: 3px 9px; border-radius: 999px; background: var(--home-primary); color: var(--home-inverse); font-size: 12px; font-weight: 600; transform: rotate(-6deg); }
 .panel:not([hidden]) { grid-column: 2; grid-row: 1 / 3; min-width: 0; min-height: 124px; padding-inline-start: clamp(18px, 2.2vw, 30px); border-inline-start: 2px dashed var(--home-line); }
 .panel h3 { font-size: 22px; margin-bottom: 8px; }
 .panel ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 18px; list-style: none; color: var(--home-muted); font-size: 16.5px; line-height: 1.4; }

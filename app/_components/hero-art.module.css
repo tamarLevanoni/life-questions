@@ -1,7 +1,7 @@
 .art { justify-self: center; width: min(100%, 490px); }
 .illustration { position: relative; isolation: isolate; }
-.illustration img { width: 100%; height: auto; filter: drop-shadow(0 30px 40px rgb(5 10 30 / 45%)); }
-.halo { position: absolute; inset: 4% 8% 10%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgb(170 215 255 / 35%), transparent); filter: blur(20px); }
+.illustration img { width: 100%; height: auto; filter: drop-shadow(0 30px 40px var(--hero-shadow, rgb(5 10 30 / 45%))); }
+.halo { position: absolute; inset: 4% 8% 10%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--home-mint-end, #aad7ff) 35%, transparent), transparent); filter: blur(20px); }
 
 .stamp { position: absolute; bottom: 2%; left: 0; display: grid; place-items: center; width: 132px; height: 132px; border-radius: 50%; background: var(--home-teal); color: var(--home-on-teal); box-shadow: 0 14px 30px -12px rgb(0 0 0 / 60%); }
 .stamp svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -15,7 +15,7 @@
 .note strong { display: block; font-weight: 400; }
 .storyNote { top: 3%; left: 0; transform: rotate(-4deg); }
 .lawNote { bottom: 4%; right: 0; transform: rotate(3deg); background: var(--home-orange); }
-.arrow { position: absolute; fill: none; stroke: var(--home-inverse); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.arrow { position: absolute; fill: none; stroke: var(--home-panel-focus, var(--home-inverse)); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .storyArrow { top: 9%; left: 21%; width: 22%; height: 12%; }
 .lawArrow { bottom: 12%; right: 14%; width: 15%; height: 11%; }
 

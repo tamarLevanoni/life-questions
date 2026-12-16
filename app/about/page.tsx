@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { PageShell } from '@/components/common/page-shell';
+import surface from '@/components/layout/brand-surface.module.css';
 import { AboutHeroSection } from './_components/about-hero-section';
 import { AboutBookSection } from './_components/about-book-section';
 import { AboutAudienceSection } from './_components/about-audience-section';
@@ -49,7 +50,7 @@ export default function AboutPage() {
       <Suspense>
         <AboutRecommendationsSection />
       </Suspense>
-      <WhatsAppSection />
+      <WhatsAppSection className={`${surface.surface} ${surface.mint}`} />
       <AboutContactSection />
     </PageShell>
   );

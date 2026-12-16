@@ -11,6 +11,7 @@ import { StoryExamplesList } from './_components/story-examples-list';
 import { VideoSection } from './_components/video-section';
 import { WeeklyQuestionSection } from './_components/weekly-question-section';
 import { WhatsAppSection } from './_components/whatsapp-section';
+import weeklyCommunity from './_components/weekly-community.module.css';
 
 export const metadata: Metadata = {
   title: 'שאלות מהחיים — מאגר סיפורים הלכתיים',
@@ -19,14 +20,16 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <PageShell fullWidth className={surface.surface}>
+    <PageShell fullWidth className={`${surface.surface} ${surface.home}`}>
       <HeroSection />
       <AudienceSection />
       <VideoSection />
       <BooksGallerySection />
       <StoryExamplesList />
-      <WeeklyQuestionSection />
-      <WhatsAppSection />
+      <div className={`${surface.container} ${weeklyCommunity.layout}`}>
+        <WhatsAppSection />
+        <WeeklyQuestionSection />
+      </div>
       <BooksShopSection />
       <HomeAboutSection />
     </PageShell>
