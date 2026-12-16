@@ -16,7 +16,7 @@ Keep pages, route-local components and hooks at most 200 lines when adding/chang
 
 ## Primitives
 
-- `PageShell`: shared sticky header in normal flow, main content, width and page spacing. `className` applies to the width container normally and to `main` in full-width mode. Search uses natural main height so a short setup does not leave a viewport-sized gap before the footer. The header, search height calculations and home anchor offset use `--site-header-height`.
+- `PageShell`: shared sticky header in normal flow, main content, width and page spacing. `className` applies to the width container normally and to `main` in full-width mode. Search uses natural main height so a short setup does not leave a viewport-sized gap before the footer. The header, search height calculations and home offsets for `#story`, `#featured` and `#whatsapp` use `--site-header-height`.
 - `GlassCard`, `SectionHeader`, `FormField`: existing presentation building blocks; visual treatment may evolve.
 - `MotionFadeIn`: shared fade/reveal behavior; extend it when needed rather than copying motion blocks.
 - `EmptyState`, `SkeletonLines`, `SkeletonCardList`: recovery and loading feedback.
@@ -34,6 +34,8 @@ Use `Link` for ordinary internal navigation. Use router methods when an interact
 Story contact relies on a full story already in `useStoriesStore`. If a `storyId` is present but absent from the store, [`ContactPageContent`](../../app/contact/_components/contact-page-content.tsx) replaces the URL with `/contact`. A direct link or reload therefore falls back to general contact rather than fetching the story. During client navigation to a story inquiry, the view waits for the session and sends guests to general contact with the same sign-in notice as the proxy. The server independently requires valid story context and a Google session for `story_question` submissions.
 
 When leaving a search view opened with a sources-only link, the selected tab and view reset to sources setup. A later visit opens that setup even when Next.js retains the component across navigation.
+
+The URL keeps `q` and `bookId` through onboarding. The initial search runs with those values after registration completes.
 
 Home examples and the weekly answer link to `/story/[id]`, which is public and fetches by id on the server. The former `/story/featured/[id]` route is removed without redirects. [StoryNavigation](../../app/story/[id]/_components/story-navigation.tsx) uses server-provided `neighbors`, independently of search results. Registered users get ordinary links; guests get identically labelled buttons that open the existing login modal, without a lock icon or explanatory text. While auth status is `idle`, those buttons are disabled; `registration-required` opens existing onboarding. Login/onboarding leaves the current URL and story in place; navigation requires another click. A missing neighbor omits that direction. This is an interaction rule; direct story URLs remain public.
 
