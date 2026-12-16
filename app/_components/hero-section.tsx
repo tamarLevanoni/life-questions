@@ -36,7 +36,6 @@ export function HeroSection() {
               name="q"
               placeholder={hero.search.placeholder}
               maxLength={MAX_SEARCH_QUERY_LENGTH}
-              required
             />
             <Button type="submit" className={surface.action}>{hero.search.button}</Button>
           </form>

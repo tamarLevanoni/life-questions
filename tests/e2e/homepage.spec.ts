@@ -1,5 +1,15 @@
 import { test, expect, login, backendRequests } from './fixtures';
 
+test('empty home search opens the search setup', async ({ page, context, request }) => {
+  await login(context);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'מצאו לי סיפור' }).click();
+
+  await expect(page).toHaveURL(url => url.pathname === '/search' && !url.searchParams.get('q'));
+  await expect(page.getByRole('tab', { name: 'ספר ונושא' })).toHaveAttribute('aria-selected', 'true');
+  expect((await backendRequests(request)).filter(entry => entry.path === '/api/stories/search')).toHaveLength(0);
+});
+
 test('home audience and book links initialize the right search without submitting sources', async ({ page, context, request }) => {
   await login(context);
   await page.goto('/search?tab=unknown');
