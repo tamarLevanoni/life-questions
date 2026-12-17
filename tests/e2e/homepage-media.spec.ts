@@ -63,7 +63,7 @@ test('home media preloads the hero and plays animations automatically', async ({
   await expect.poll(() => cover.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
   await ring.scrollIntoViewIfNeeded();
   for (const image of [cover, ringCover]) {
-    await expect(image).toHaveAttribute('src', /book-covers%2F1\.webp/);
+    await expect(image).toHaveAttribute('src', /_next%2Fstatic%2Fmedia%2F1\.[^%&]+\.webp/);
   }
   await expect.poll(() => ringCover.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
 

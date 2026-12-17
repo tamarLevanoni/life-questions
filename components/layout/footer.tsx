@@ -72,6 +72,10 @@ export function Footer() {
         <div className={styles.copyright}>
           <span>שאלות מהחיים © <CopyrightYear /> הרב איתן שנרב</span>
           <span>כל הזכויות שמורות</span>
+          <span className={styles.credit}>
+            אפיון ועיצוב:{' '}
+            <a href="https://dmeyer.co/" target="_blank" rel="noopener noreferrer">דורון מאיר</a>
+          </span>
         </div>
       </div>
     </footer>
